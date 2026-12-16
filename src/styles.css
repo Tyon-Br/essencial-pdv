@@ -315,3 +315,12 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
 @media (max-width: 700px) { .detalhe-cupom { grid-template-columns: 1fr; } }
 .ver-texto { margin-top: .8rem; text-align: left; }
 .ver-texto summary { cursor: pointer; color: var(--mudo); font-size: .85rem; text-align: center; }
+
+/* Caixa: dinheiro na gaveta, entradas e retiradas sem venda */
+.gaveta { margin-top: 1.2rem; }
+.gaveta h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.gaveta .link { font-size: .78rem; margin-left: .4rem; }
+.gaveta .total-gaveta td { font-weight: 700; border-bottom: none; }
+.lanc-caixa { margin-top: .8rem; }
+.linha-lanc { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.linha-lanc input:not(.curto) { flex: 1; min-width: 12em; }
