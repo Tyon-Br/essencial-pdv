@@ -228,6 +228,7 @@ export default function Venda() {
   atalho.current = (e: KeyboardEvent) => {
     if (e.key === 'F2') { e.preventDefault(); if (concluida) novaVenda(); else buscaRef.current?.focus() }
     if (e.key === 'F9') { e.preventDefault(); if (concluida) novaVenda(); else finalizar() }
+    if (e.key === 'Escape' && concluida) { e.preventDefault(); novaVenda() }
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => atalho.current(e)
@@ -238,7 +239,9 @@ export default function Venda() {
   if (concluida) {
     const texto = textoCupom(concluida.cupom)
     return (
+      <div className="concluida-fundo" onClick={e => { if (e.target === e.currentTarget) novaVenda() }}>
       <div className="card concluida">
+        <button className="fechar-x" onClick={novaVenda} aria-label="Fechar e começar nova venda" title="Fechar (Esc)">✕</button>
         <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
         <div className="mudo">Venda nº {concluida.cupom.numero} registrada</div>
         <p className="destaque">{dinheiro(concluida.cupom.total)}</p>
@@ -251,10 +254,13 @@ export default function Venda() {
             Enviar texto no WhatsApp
           </a>
           <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar texto</button>
-          <button onClick={novaVenda}>Nova venda <kbd>F9</kbd></button>
         </div>
         <details className="ver-texto"><summary>Ver o cupom em texto</summary><pre className="cupom">{texto}</pre></details>
         {!concluida.telefone && <p className="mudo pequeno">Sem telefone: o WhatsApp vai pedir para você escolher o contato.</p>}
+        <div className="concluida-acoes">
+          <button className="primario nova-venda" onClick={novaVenda}>Nova venda <kbd>F9</kbd></button>
+        </div>
+      </div>
       </div>
     )
   }
