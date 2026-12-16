@@ -88,10 +88,13 @@ export async function gerarCupomPng(c: DadosCupom): Promise<Blob> {
   let pecas = 0
   for (const i of c.itens) {
     pecas += i.quantidade
-    quebrar(medida, i.nome_cupom, fi, X.total - X.desc).forEach((t, k) => linhas.push({
+    // A descrição começa depois do código, para um código comprido (TESTE-001) não ficar por cima
+    medida.font = fi
+    const xDesc = i.codigo ? Math.max(X.desc, X.cod + medida.measureText(i.codigo).width + 7) : X.desc
+    quebrar(medida, i.nome_cupom, fi, X.total - xDesc).forEach((t, k) => linhas.push({
       tipo: 'cols', fonte: fi, altura: 15, cels: [
         ...(k === 0 && i.codigo ? [{ txt: i.codigo, x: X.cod, alinha: 'left' as const }] : []),
-        { txt: t, x: X.desc, alinha: 'left' },
+        { txt: t, x: xDesc, alinha: 'left' },
       ],
     }))
     linhas.push({
