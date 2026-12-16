@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Produto } from '../lib/types'
 import { dataHora, dinheiro, erroTexto, lerValor, num, semAcento } from '../lib/format'
+import { apagarFoto, enviarFoto, reduzirFoto } from '../lib/foto'
 
 type Movimento = { id: string; criado_em: string; tipo: string; quantidade: number; observacao: string | null; usuario_email: string | null }
 
@@ -76,10 +77,11 @@ export default function Estoque() {
         </p>
         {msg && <p className="aviso">{msg}</p>}
         <table className="tabela">
-          <thead><tr><th>Código</th><th>Produto (interno)</th><th>Nome no cupom</th><th className="dir">Estoque</th><th className="dir">Custo</th><th className="dir">Preço</th></tr></thead>
+          <thead><tr><th className="col-foto"></th><th>Código</th><th>Produto (interno)</th><th>Nome no cupom</th><th className="dir">Estoque</th><th className="dir">Custo</th><th className="dir">Preço</th></tr></thead>
           <tbody>
             {lista.map((p) => (
               <tr key={p.id} onClick={() => setSel(p)} className={sel && 'id' in sel && sel.id === p.id ? 'sel' : ''}>
+                <td className="col-foto">{p.foto_url ? <img className="foto-mini" src={p.foto_url} alt="" loading="lazy" /> : <span className="foto-mini vazia">{(p.nome_cupom || p.nome).charAt(0).toUpperCase()}</span>}</td>
                 <td>{p.codigo}</td>
                 <td>{p.nome}</td>
                 <td>{p.nome_cupom}</td>
@@ -120,6 +122,48 @@ function PainelProduto({ produto, produtos, onFechar, onSalvo }: {
   const [movs, setMovs] = useState<Movimento[]>([])
   const [msg, setMsg] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const [fotoUrl, setFotoUrl] = useState<string | null>(produto.foto_url ?? null)
+  const [fotoNova, setFotoNova] = useState<Blob | null>(null)
+  const [previa, setPrevia] = useState<string | null>(null)
+  const [enviandoFoto, setEnviandoFoto] = useState(false)
+  useEffect(() => () => { if (previa) URL.revokeObjectURL(previa) }, [previa])
+
+  async function escolherFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const arq = e.target.files?.[0]
+    e.target.value = ''
+    if (!arq) return
+    setMsg(''); setEnviandoFoto(true)
+    try {
+      const blob = await reduzirFoto(arq)
+      if (novo) {
+        setFotoNova(blob)
+        setPrevia(URL.createObjectURL(blob))
+      } else {
+        const url = await enviarFoto(blob)
+        const { data, error } = await supabase.from('produtos').update({ foto_url: url }).eq('id', produto.id!).select().single()
+        if (error) throw error
+        await apagarFoto(fotoUrl).catch(() => {})
+        setFotoUrl(url)
+        setMsg('Foto salva.')
+        onSalvo(data as Produto)
+      }
+    } catch (err) {
+      setMsg(erroTexto(err))
+    } finally {
+      setEnviandoFoto(false)
+    }
+  }
+
+  async function tirarFoto() {
+    if (novo) { setFotoNova(null); setPrevia(null); return }
+    setEnviandoFoto(true); setMsg('')
+    const { data, error } = await supabase.from('produtos').update({ foto_url: null }).eq('id', produto.id!).select().single()
+    setEnviandoFoto(false)
+    if (error) { setMsg(error.message); return }
+    await apagarFoto(fotoUrl).catch(() => {})
+    setFotoUrl(null)
+    onSalvo(data as Produto)
+  }
 
   async function carregarMovs() {
     if (!produto.id) return
@@ -152,7 +196,8 @@ function PainelProduto({ produto, produtos, onFechar, onSalvo }: {
       }
       if (!dados.nome) throw new Error('Preencha o nome do produto')
       if (novo) {
-        const { data, error } = await supabase.from('produtos').insert(dados).select().single()
+        const foto_url = fotoNova ? await enviarFoto(fotoNova) : null
+        const { data, error } = await supabase.from('produtos').insert({ ...dados, foto_url }).select().single()
         if (error) throw error
         const qi = Number(estoqueInicial) || 0
         if (qi > 0) {
@@ -198,6 +243,19 @@ function PainelProduto({ produto, produtos, onFechar, onSalvo }: {
   return (
     <aside className="card painel-lado">
       <div className="barra"><h3>{novo ? 'Novo produto' : produto.codigo}</h3><button className="link" onClick={onFechar}>Fechar</button></div>
+      <div className="foto-produto">
+        {previa || fotoUrl
+          ? <img src={previa ?? fotoUrl!} alt="Foto do produto" />
+          : <div className="sem-foto">{(f.nome_cupom || f.nome || '?').charAt(0).toUpperCase()}</div>}
+        <div className="foto-acoes">
+          <label className={`botao ${enviandoFoto ? 'desativado' : ''}`}>
+            {enviandoFoto ? 'Enviando…' : previa || fotoUrl ? 'Trocar foto' : 'Adicionar foto'}
+            <input type="file" accept="image/*" capture="environment" hidden disabled={enviandoFoto} onChange={escolherFoto} />
+          </label>
+          {(previa || fotoUrl) && <button className="link" disabled={enviandoFoto} onClick={tirarFoto}>Tirar foto</button>}
+          <span className="mudo pequeno">Opcional. No celular abre a câmera.</span>
+        </div>
+      </div>
       {campo('nome', 'Nome interno (só a equipe vê)')}
       {campo('nome_cupom', 'Nome no cupom (a cliente vê)', { placeholder: 'Ex.: Brinco de aço' })}
       <div className="duas">

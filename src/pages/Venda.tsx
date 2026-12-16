@@ -245,7 +245,9 @@ export default function Venda() {
             return (
               <button key={p.id} className={`produto ${ehMaq(p) ? 'maq' : 'bij'}`} onClick={() => adicionar(p)} title={`${p.codigo} · ${p.nome}`}>
                 {q ? <span className="qtd-no-carrinho">{q}</span> : null}
-                <div className="miniatura">{(p.nome_cupom || p.nome).charAt(0).toUpperCase()}</div>
+                <div className="miniatura">
+                  {p.foto_url ? <img src={p.foto_url} alt="" loading="lazy" /> : (p.nome_cupom || p.nome).charAt(0).toUpperCase()}
+                </div>
                 <div>
                   <div className="tipo">{p.codigo}</div>
                   <div className="nome">{p.nome_cupom}</div>

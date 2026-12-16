@@ -11,6 +11,7 @@ export type Produto = {
   estoque: number
   estoque_minimo: number
   ativo: boolean
+  foto_url?: string | null
 }
 
 export type FormaPagamento = { codigo: string; nome: string; taxa_percent: number; ordem: number; ativo: boolean }
