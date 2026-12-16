@@ -369,3 +369,6 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
   .produto .selo { font-size: .6rem; padding: .15em .45em; }
   .produto .qtd-no-carrinho { top: .35rem; right: .35rem; min-width: 20px; height: 20px; font-size: .68rem; }
 }
+
+.aviso-cupom { margin: .6rem auto 0; max-width: 360px; font-size: .85rem; color: var(--mudo); }
+.aviso-cupom.ok { color: var(--ok); background: #e8f1ea; border-radius: 10px; padding: .55em .8em; font-weight: 600; }
