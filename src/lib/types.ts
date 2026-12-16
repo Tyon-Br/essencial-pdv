@@ -1,0 +1,35 @@
+export type Produto = {
+  id: string
+  codigo: string
+  codigo_barras: string | null
+  nome: string
+  nome_cupom: string
+  categoria: string | null
+  fornecedor: string | null
+  custo: number
+  preco: number
+  estoque: number
+  estoque_minimo: number
+  ativo: boolean
+}
+
+export type FormaPagamento = { codigo: string; nome: string; taxa_percent: number; ordem: number; ativo: boolean }
+
+export type ItemCarrinho = { produto: Produto; quantidade: number; preco_unit: number }
+
+export type Venda = {
+  id: string
+  numero: number
+  criado_em: string
+  vendedor_email: string | null
+  forma_pagamento: string
+  parcelas: number
+  subtotal: number
+  desconto: number
+  total: number
+  custo_total: number
+  status: 'concluida' | 'cancelada'
+  observacao: string | null
+  clientes: { nome: string | null; telefone: string } | null
+  venda_itens: { nome_cupom: string; quantidade: number; preco_unit: number; total: number }[]
+}

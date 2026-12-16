@@ -1,0 +1,98 @@
+:root {
+  --rosa: #b0457a; --rosa-claro: #f8e9f0; --texto: #2b2430; --mudo: #7a7080; --borda: #e7dfe9;
+  --fundo: #faf7fa; --ok: #2f7d4f; --alerta: #b7791f; --perigo: #c0392b;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--texto); background: var(--fundo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, h4 { margin: .2em 0 .5em; }
+h3 { font-size: 1rem; margin-top: 1em; }
+h4 { font-size: .95rem; margin-top: 1.2em; }
+button, .botao { font: inherit; padding: .6em 1em; border-radius: 10px; border: 1px solid var(--borda); background: white; cursor: pointer; color: var(--texto); text-decoration: none; display: inline-block; text-align: center; }
+button:disabled { opacity: .5; cursor: default; }
+.primario { background: var(--rosa); color: white; border-color: var(--rosa); font-weight: 600; }
+.grande { font-size: 1.1rem; padding: .9em; width: 100%; }
+.link { background: none; border: none; color: var(--rosa); padding: .3em; }
+.perigo-btn { color: var(--perigo); border-color: var(--perigo); }
+input, select { font: inherit; padding: .55em .7em; border-radius: 10px; border: 1px solid var(--borda); background: white; width: 100%; }
+label { display: block; font-size: .85rem; color: var(--mudo); margin: .5em 0; }
+label input, label select { margin-top: .25em; color: var(--texto); }
+label.inline { display: flex; align-items: center; gap: .5em; }
+label.inline input, label.inline select { width: auto; margin: 0; }
+label.check { display: flex; align-items: center; gap: .5em; margin-top: 1.8em; }
+label.check input { width: auto; }
+.card { background: white; border: 1px solid var(--borda); border-radius: 16px; padding: 1rem; }
+.estreito { max-width: 480px; margin: 0 auto; width: 100%; }
+.centro { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.centro-txt { text-align: center; }
+.mudo { color: var(--mudo); }
+.pequeno { font-size: .8rem; }
+.dir { text-align: right; }
+.ok { color: var(--ok); }
+.alerta { color: var(--alerta); font-weight: 600; }
+.perigo { color: var(--perigo); font-weight: 600; }
+.aviso { background: var(--rosa-claro); padding: .6em .8em; border-radius: 10px; }
+.destaque { font-size: 2rem; font-weight: 700; margin: .2em 0; }
+.marca { font-weight: 800; color: var(--rosa); }
+.marca span { color: var(--texto); font-weight: 400; }
+.marca.grande { font-size: 1.8rem; text-align: center; }
+.barra { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+.barra .busca { flex: 1; min-width: 180px; }
+.barra select, .barra input[type=date] { width: auto; }
+.linha-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+
+.app { min-height: 100vh; }
+.topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; background: white; border-bottom: 1px solid var(--borda); }
+.topo nav { display: flex; gap: .2rem; flex: 1; overflow-x: auto; }
+.topo nav a { padding: .5em .8em; border-radius: 10px; text-decoration: none; color: var(--texto); white-space: nowrap; }
+.topo nav a.ativa { background: var(--rosa-claro); color: var(--rosa); font-weight: 600; }
+main { padding: 1rem; max-width: 1280px; margin: 0 auto; }
+
+.venda { display: grid; grid-template-columns: 1fr 360px; gap: 1rem; align-items: start; }
+.busca { font-size: 1.1rem; padding: .8em; }
+.resultados { list-style: none; padding: 0; margin: .5rem 0; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; }
+.resultados li { display: flex; justify-content: space-between; gap: 1rem; padding: .7em .9em; cursor: pointer; border-bottom: 1px solid var(--borda); }
+.resultados li:last-child { border-bottom: none; }
+.resultados li:hover { background: var(--rosa-claro); }
+.carrinho { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.carrinho td { padding: .6em .3em; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+.qtd { white-space: nowrap; text-align: center; }
+.qtd button { width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%; }
+.qtd span { display: inline-block; min-width: 2em; text-align: center; font-weight: 600; }
+.preco { width: 6.5em; text-align: right; }
+.fechamento { position: sticky; top: 4.5rem; }
+.totais > div { display: flex; justify-content: space-between; margin: .3em 0; }
+.totais .total { font-size: 1.5rem; border-top: 1px solid var(--borda); padding-top: .4em; }
+.totais label.inline { justify-content: space-between; }
+.totais label.inline input { width: 7em; text-align: right; }
+.formas { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0; }
+.formas button { flex: 1 1 45%; }
+.formas button.selecionada { background: var(--rosa); color: white; border-color: var(--rosa); }
+.cupom { background: var(--fundo); border: 1px dashed var(--borda); border-radius: 12px; padding: 1em; white-space: pre-wrap; font-size: .9rem; }
+
+.tabela { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabela th, .tabela td { padding: .5em .4em; border-bottom: 1px solid var(--borda); text-align: left; }
+.tabela th.dir, .tabela td.dir { text-align: right; }
+.tabela tbody tr { cursor: pointer; }
+.tabela tbody tr:hover, .tabela tr.sel { background: var(--rosa-claro); }
+.tabela tr.cancelada td { color: var(--mudo); text-decoration: line-through; }
+.tabela tr.detalhe { cursor: default; background: white !important; }
+.estoque.com-painel { display: grid; grid-template-columns: 1fr 400px; gap: 1rem; align-items: start; }
+.painel-lado { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+.historico { list-style: none; padding: 0; margin: 0; font-size: .85rem; }
+.historico li { display: grid; grid-template-columns: 3em 6em 1fr; gap: .4em; padding: .3em 0; border-bottom: 1px solid var(--borda); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.kpi span { color: var(--mudo); font-size: .85rem; display: block; }
+.kpi b { font-size: 1.6rem; display: block; margin: .2em 0; }
+.kpi small { color: var(--mudo); }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
+
+@media (max-width: 860px) {
+  .venda, .estoque.com-painel { grid-template-columns: 1fr; }
+  .fechamento, .painel-lado { position: static; max-height: none; }
+  .topo { flex-wrap: wrap; gap: .4rem; }
+  .topo nav { order: 3; width: 100%; }
+  main { padding: .6rem; }
+}
