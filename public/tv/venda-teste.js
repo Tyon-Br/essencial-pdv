@@ -35,9 +35,9 @@ var init_define_import_meta_env = __esm({
   }
 });
 
-// ../../home/user/pdv/node_modules/react/cjs/react.development.js
+// node_modules/react/cjs/react.development.js
 var require_react_development = __commonJS({
-  "../../home/user/pdv/node_modules/react/cjs/react.development.js"(exports, module) {
+  "node_modules/react/cjs/react.development.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     if (true) {
@@ -1910,9 +1910,9 @@ var require_react_development = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/react/index.js
+// node_modules/react/index.js
 var require_react = __commonJS({
-  "../../home/user/pdv/node_modules/react/index.js"(exports, module) {
+  "node_modules/react/index.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     if (false) {
@@ -1923,9 +1923,9 @@ var require_react = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/scheduler/cjs/scheduler.development.js
+// node_modules/scheduler/cjs/scheduler.development.js
 var require_scheduler_development = __commonJS({
-  "../../home/user/pdv/node_modules/scheduler/cjs/scheduler.development.js"(exports) {
+  "node_modules/scheduler/cjs/scheduler.development.js"(exports) {
     "use strict";
     init_define_import_meta_env();
     if (true) {
@@ -2374,9 +2374,9 @@ var require_scheduler_development = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/scheduler/index.js
+// node_modules/scheduler/index.js
 var require_scheduler = __commonJS({
-  "../../home/user/pdv/node_modules/scheduler/index.js"(exports, module) {
+  "node_modules/scheduler/index.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     if (false) {
@@ -2387,9 +2387,9 @@ var require_scheduler = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/react-dom/cjs/react-dom.development.js
+// node_modules/react-dom/cjs/react-dom.development.js
 var require_react_dom_development = __commonJS({
-  "../../home/user/pdv/node_modules/react-dom/cjs/react-dom.development.js"(exports) {
+  "node_modules/react-dom/cjs/react-dom.development.js"(exports) {
     "use strict";
     init_define_import_meta_env();
     if (true) {
@@ -23494,9 +23494,9 @@ var require_react_dom_development = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/react-dom/index.js
+// node_modules/react-dom/index.js
 var require_react_dom = __commonJS({
-  "../../home/user/pdv/node_modules/react-dom/index.js"(exports, module) {
+  "node_modules/react-dom/index.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     if (false) {
@@ -23508,9 +23508,9 @@ var require_react_dom = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/react-dom/client.js
+// node_modules/react-dom/client.js
 var require_client = __commonJS({
-  "../../home/user/pdv/node_modules/react-dom/client.js"(exports) {
+  "node_modules/react-dom/client.js"(exports) {
     "use strict";
     init_define_import_meta_env();
     var m = require_react_dom();
@@ -23540,9 +23540,9 @@ var require_client = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/react/cjs/react-jsx-runtime.development.js
+// node_modules/react/cjs/react-jsx-runtime.development.js
 var require_react_jsx_runtime_development = __commonJS({
-  "../../home/user/pdv/node_modules/react/cjs/react-jsx-runtime.development.js"(exports) {
+  "node_modules/react/cjs/react-jsx-runtime.development.js"(exports) {
     "use strict";
     init_define_import_meta_env();
     if (true) {
@@ -24434,9 +24434,9 @@ var require_react_jsx_runtime_development = __commonJS({
   }
 });
 
-// ../../home/user/pdv/node_modules/react/jsx-runtime.js
+// node_modules/react/jsx-runtime.js
 var require_jsx_runtime = __commonJS({
-  "../../home/user/pdv/node_modules/react/jsx-runtime.js"(exports, module) {
+  "node_modules/react/jsx-runtime.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     if (false) {
@@ -24447,15 +24447,15 @@ var require_jsx_runtime = __commonJS({
   }
 });
 
-// venda-teste.tsx
+// ../../../tmp/tc/venda-teste.tsx
 init_define_import_meta_env();
 var import_client = __toESM(require_client());
 
-// ../../home/user/pdv/src/pages/Venda.tsx
+// src/pages/Venda.tsx
 init_define_import_meta_env();
 var import_react2 = __toESM(require_react(), 1);
 
-// mock-supabase.ts
+// ../../../tmp/tc/mock-supabase.ts
 init_define_import_meta_env();
 var nomes = ["Brinco argola dourada m\xE9dia", "Colar de a\xE7o com zirc\xF4nia", "Lip gloss hidratante", "Pulseira de mi\xE7anga colorida", "M\xE1scara facial sach\xEA", "Esponja para maquiagem", "L\xE1pis labial", "Brinco ponto de luz", "Piranha de cabelo", "Kit pinc\xE9is", "Tornozeleira", "Trio de brincos"];
 var produtos = nomes.map((n, i) => ({ id: "p" + i, codigo: (i % 2 ? "BIJ-0" : "MAQ-0") + (10 + i), codigo_barras: null, nome: n, nome_cupom: n, categoria: i % 2 ? "Bijuterias e Acess\xF3rios" : "Maquiagem", fornecedor: null, custo: 2, preco: 3.9 + i * 2, estoque: 20, estoque_minimo: 2, ativo: true, foto_url: null }));
@@ -24466,7 +24466,7 @@ function chain(data) {
 }
 var supabase = { from: (t) => chain(t === "produtos" ? produtos : formas), rpc: async () => ({ data: null, error: null }) };
 
-// ../../home/user/pdv/src/lib/format.ts
+// src/lib/format.ts
 init_define_import_meta_env();
 var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 var dinheiro = (v) => brl.format(Number(v ?? 0));
@@ -24486,29 +24486,29 @@ function erroTexto(e) {
   return String(e);
 }
 
-// ../../home/user/pdv/src/lib/cupom.ts
+// src/lib/cupom.ts
 init_define_import_meta_env();
 
-// ../../home/user/pdv/src/lib/supabase.ts
+// src/lib/supabase.ts
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/supabase-js/dist/index.mjs
+// node_modules/@supabase/supabase-js/dist/index.mjs
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs
+// node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs
 init_define_import_meta_env();
 var EXTRACTOR_KEY = Symbol.for("@supabase/supabase-js.traceContextExtractor");
 function getTraceContextExtractor() {
   return globalThis[EXTRACTOR_KEY];
 }
 
-// ../../home/user/pdv/node_modules/@supabase/functions-js/dist/module/index.js
+// node_modules/@supabase/functions-js/dist/module/index.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/functions-js/dist/module/FunctionsClient.js
+// node_modules/@supabase/functions-js/dist/module/FunctionsClient.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/tslib/tslib.es6.mjs
+// node_modules/tslib/tslib.es6.mjs
 init_define_import_meta_env();
 function __rest(s, e) {
   var t = {};
@@ -24549,7 +24549,7 @@ function __awaiter(thisArg, _arguments, P, generator) {
   });
 }
 
-// ../../home/user/pdv/node_modules/@supabase/functions-js/dist/module/helper.js
+// node_modules/@supabase/functions-js/dist/module/helper.js
 init_define_import_meta_env();
 var resolveFetch = (customFetch) => {
   if (customFetch) {
@@ -24558,7 +24558,7 @@ var resolveFetch = (customFetch) => {
   return (...args) => fetch(...args);
 };
 
-// ../../home/user/pdv/node_modules/@supabase/functions-js/dist/module/types.js
+// node_modules/@supabase/functions-js/dist/module/types.js
 init_define_import_meta_env();
 var FunctionsError = class extends Error {
   constructor(message, name = "FunctionsError", context) {
@@ -24608,7 +24608,7 @@ var FunctionRegion;
   FunctionRegion2["UsWest2"] = "us-west-2";
 })(FunctionRegion || (FunctionRegion = {}));
 
-// ../../home/user/pdv/node_modules/@supabase/functions-js/dist/module/FunctionsClient.js
+// node_modules/@supabase/functions-js/dist/module/FunctionsClient.js
 var FunctionsClient = class {
   /**
    * Creates a new Functions client bound to an Edge Functions URL.
@@ -24883,7 +24883,7 @@ var FunctionsClient = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/postgrest-js/dist/index.mjs
+// node_modules/@supabase/postgrest-js/dist/index.mjs
 init_define_import_meta_env();
 var PostgrestError = class extends Error {
   /**
@@ -28830,13 +28830,13 @@ var PostgrestClient = class PostgrestClient2 {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/index.js
+// node_modules/@supabase/realtime-js/dist/module/index.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js
+// node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js
+// node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js
 init_define_import_meta_env();
 var WebSocketFactory = class {
   /**
@@ -28940,14 +28940,14 @@ Suggested solution: ${env.workaround}`;
 };
 var websocket_factory_default = WebSocketFactory;
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/lib/constants.js
+// node_modules/@supabase/realtime-js/dist/module/lib/constants.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/lib/version.js
+// node_modules/@supabase/realtime-js/dist/module/lib/version.js
 init_define_import_meta_env();
 var version = "2.120.1";
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/lib/constants.js
+// node_modules/@supabase/realtime-js/dist/module/lib/constants.js
 var DEFAULT_VERSION = `realtime-js/${version}`;
 var VSN_1_0_0 = "1.0.0";
 var VSN_2_0_0 = "2.0.0";
@@ -28978,7 +28978,7 @@ var CONNECTION_STATE = {
   closed: "closed"
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/lib/serializer.js
+// node_modules/@supabase/realtime-js/dist/module/lib/serializer.js
 init_define_import_meta_env();
 var Serializer = class _Serializer {
   constructor(allowedMetadataKeys) {
@@ -29128,7 +29128,7 @@ var Serializer = class _Serializer {
 Serializer.DEFAULT_METADATA_KEYS = ["persist"];
 var serializer_default = Serializer;
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/lib/transformers.js
+// node_modules/@supabase/realtime-js/dist/module/lib/transformers.js
 init_define_import_meta_env();
 var PostgresTypes;
 (function(PostgresTypes2) {
@@ -29285,16 +29285,16 @@ var httpEndpointURL = (socketUrl) => {
   return wsUrl.href;
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js
+// node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js
+// node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js
+// node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/phoenix/priv/static/phoenix.mjs
+// node_modules/@supabase/phoenix/priv/static/phoenix.mjs
 init_define_import_meta_env();
 var closure = (value) => {
   if (typeof value === "function") {
@@ -31114,7 +31114,7 @@ var Socket = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js
+// node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js
 var PresenceAdapter = class _PresenceAdapter {
   constructor(channel, opts) {
     const phoenixOptions = phoenixPresenceOptions(opts);
@@ -31206,7 +31206,7 @@ function parseCurrentPresences(currentPresences) {
   return (currentPresences === null || currentPresences === void 0 ? void 0 : currentPresences.metas) ? transformState(currentPresences) : [];
 }
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js
+// node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js
 var REALTIME_PRESENCE_LISTEN_EVENTS;
 (function(REALTIME_PRESENCE_LISTEN_EVENTS2) {
   REALTIME_PRESENCE_LISTEN_EVENTS2["SYNC"] = "sync";
@@ -31240,7 +31240,7 @@ var RealtimePresence = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/lib/normalizeChannelError.js
+// node_modules/@supabase/realtime-js/dist/module/lib/normalizeChannelError.js
 init_define_import_meta_env();
 function normalizeChannelError(reason) {
   if (reason instanceof Error) {
@@ -31260,7 +31260,7 @@ function normalizeChannelError(reason) {
   return new Error("channel error: connection lost");
 }
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/phoenix/channelAdapter.js
+// node_modules/@supabase/realtime-js/dist/module/phoenix/channelAdapter.js
 init_define_import_meta_env();
 var ChannelAdapter = class {
   constructor(socket, topic, params) {
@@ -31360,7 +31360,7 @@ function phoenixChannelParams(options) {
   };
 }
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/RealtimePostgresFilterBuilder.js
+// node_modules/@supabase/realtime-js/dist/module/RealtimePostgresFilterBuilder.js
 init_define_import_meta_env();
 var PostgrestReservedCharsRegexp2 = /[,()"\\]/;
 var needsQuoting = (value) => PostgrestReservedCharsRegexp2.test(value) || value !== value.trim();
@@ -31475,7 +31475,7 @@ var RealtimePostgresFilterBuilder = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js
+// node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js
 var REALTIME_POSTGRES_CHANGES_LISTEN_EVENT;
 (function(REALTIME_POSTGRES_CHANGES_LISTEN_EVENT2) {
   REALTIME_POSTGRES_CHANGES_LISTEN_EVENT2["ALL"] = "*";
@@ -32236,7 +32236,7 @@ var RealtimeChannel = class _RealtimeChannel {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/phoenix/socketAdapter.js
+// node_modules/@supabase/realtime-js/dist/module/phoenix/socketAdapter.js
 init_define_import_meta_env();
 var SocketAdapter = class {
   constructor(endPoint, options) {
@@ -32349,7 +32349,7 @@ var SocketAdapter = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js
+// node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js
 var CONNECTION_TIMEOUTS = {
   HEARTBEAT_INTERVAL: 25e3,
   RECONNECT_DELAY: 10,
@@ -33015,10 +33015,10 @@ var RealtimeClient = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/storage-js/dist/index.mjs
+// node_modules/@supabase/storage-js/dist/index.mjs
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/iceberg-js/dist/index.mjs
+// node_modules/iceberg-js/dist/index.mjs
 init_define_import_meta_env();
 var IcebergError = class extends Error {
   constructor(message, opts) {
@@ -33552,7 +33552,7 @@ var IcebergRestCatalog = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/storage-js/dist/index.mjs
+// node_modules/@supabase/storage-js/dist/index.mjs
 function _typeof2(o) {
   "@babel/helpers - typeof";
   return _typeof2 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o$1) {
@@ -36558,23 +36558,23 @@ var StorageClient = class extends StorageBucketApi {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/index.js
+// node_modules/@supabase/auth-js/dist/module/index.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js
+// node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/fetch.js
+// node_modules/@supabase/auth-js/dist/module/lib/fetch.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/constants.js
+// node_modules/@supabase/auth-js/dist/module/lib/constants.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/version.js
+// node_modules/@supabase/auth-js/dist/module/lib/version.js
 init_define_import_meta_env();
 var version3 = "2.120.1";
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/constants.js
+// node_modules/@supabase/auth-js/dist/module/lib/constants.js
 var AUTO_REFRESH_TICK_DURATION_MS = 30 * 1e3;
 var AUTO_REFRESH_TICK_THRESHOLD = 3;
 var EXPIRY_MARGIN_MS = AUTO_REFRESH_TICK_THRESHOLD * AUTO_REFRESH_TICK_DURATION_MS;
@@ -36594,10 +36594,10 @@ var PKCE_FLOW_ID_PARAM = "sb_flow_id";
 var PKCE_MAX_CONCURRENT_FLOWS = 5;
 var JWKS_TTL = 10 * 60 * 1e3;
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/helpers.js
+// node_modules/@supabase/auth-js/dist/module/lib/helpers.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/errors.js
+// node_modules/@supabase/auth-js/dist/module/lib/errors.js
 init_define_import_meta_env();
 var AuthError = class extends Error {
   constructor(message, status, code) {
@@ -36721,7 +36721,7 @@ var AuthInvalidJwtError = class extends CustomAuthError {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/base64url.js
+// node_modules/@supabase/auth-js/dist/module/lib/base64url.js
 init_define_import_meta_env();
 var TO_BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".split("");
 var IGNORE_BASE64URL = " 	\n\r=".split("");
@@ -36884,7 +36884,7 @@ function bytesToBase64URL(bytes) {
   return result.join("");
 }
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/helpers.js
+// node_modules/@supabase/auth-js/dist/module/lib/helpers.js
 function expiresAt(expiresIn) {
   const timeNow = Math.round(Date.now() / 1e3);
   return timeNow + expiresIn;
@@ -37264,7 +37264,7 @@ function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/fetch.js
+// node_modules/@supabase/auth-js/dist/module/lib/fetch.js
 var _getErrorMessage2 = (err) => {
   if (typeof err === "object" && err !== null) {
     const e = err;
@@ -37433,11 +37433,11 @@ function hasSession(data) {
   return !!data.access_token && !!data.refresh_token && !!data.expires_in;
 }
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/types.js
+// node_modules/@supabase/auth-js/dist/module/lib/types.js
 init_define_import_meta_env();
 var SIGN_OUT_SCOPES = ["global", "local", "others"];
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js
+// node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js
 var GoTrueAdminApi = class {
   /**
    * Creates an admin API client that can be used to manage users and OAuth clients.
@@ -38519,10 +38519,10 @@ var GoTrueAdminApi = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
+// node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/local-storage.js
+// node_modules/@supabase/auth-js/dist/module/lib/local-storage.js
 init_define_import_meta_env();
 function memoryLocalStorageAdapter(store = {}) {
   return {
@@ -38538,7 +38538,7 @@ function memoryLocalStorageAdapter(store = {}) {
   };
 }
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/locks.js
+// node_modules/@supabase/auth-js/dist/module/lib/locks.js
 init_define_import_meta_env();
 var internals = {
   /**
@@ -38553,7 +38553,7 @@ var LockAcquireTimeoutError = class extends Error {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/polyfills.js
+// node_modules/@supabase/auth-js/dist/module/lib/polyfills.js
 init_define_import_meta_env();
 function polyfillGlobalThis() {
   if (typeof globalThis === "object")
@@ -38574,7 +38574,7 @@ function polyfillGlobalThis() {
   }
 }
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/web3/ethereum.js
+// node_modules/@supabase/auth-js/dist/module/lib/web3/ethereum.js
 init_define_import_meta_env();
 function getAddress(address) {
   if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
@@ -38643,10 +38643,10 @@ Request ID: ${requestId}`;
 ${suffix}`;
 }
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/webauthn.js
+// node_modules/@supabase/auth-js/dist/module/lib/webauthn.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/webauthn.errors.js
+// node_modules/@supabase/auth-js/dist/module/lib/webauthn.errors.js
 init_define_import_meta_env();
 var WebAuthnError = class extends Error {
   constructor({ message, code, cause, name }) {
@@ -38822,7 +38822,7 @@ function identifyAuthenticationError({ error, options }) {
   });
 }
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/lib/webauthn.js
+// node_modules/@supabase/auth-js/dist/module/lib/webauthn.js
 var WebAuthnAbortService = class {
   /**
    * Create an abort signal for a new WebAuthn operation.
@@ -39345,7 +39345,7 @@ var WebAuthnApi = class {
   }
 };
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
+// node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
 polyfillGlobalThis();
 var DEFAULT_OPTIONS = {
   url: GOTRUE_URL,
@@ -44762,15 +44762,15 @@ var GoTrueClient = class _GoTrueClient {
 GoTrueClient.nextInstanceID = {};
 var GoTrueClient_default = GoTrueClient;
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/AuthAdminApi.js
+// node_modules/@supabase/auth-js/dist/module/AuthAdminApi.js
 init_define_import_meta_env();
 
-// ../../home/user/pdv/node_modules/@supabase/auth-js/dist/module/AuthClient.js
+// node_modules/@supabase/auth-js/dist/module/AuthClient.js
 init_define_import_meta_env();
 var AuthClient = GoTrueClient_default;
 var AuthClient_default = AuthClient;
 
-// ../../home/user/pdv/node_modules/@supabase/supabase-js/dist/index.mjs
+// node_modules/@supabase/supabase-js/dist/index.mjs
 var version4 = "2.120.1";
 function _typeof3(o) {
   "@babel/helpers - typeof";
@@ -45627,7 +45627,7 @@ function shouldShowDeprecationWarning() {
 }
 if (shouldShowDeprecationWarning()) console.warn("\u26A0\uFE0F  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715");
 
-// ../../home/user/pdv/src/lib/supabase.ts
+// src/lib/supabase.ts
 var url = define_import_meta_env_default.VITE_SUPABASE_URL || "https://qpovocmzlcnsoopetkcv.supabase.co";
 var key = define_import_meta_env_default.VITE_SUPABASE_KEY || "sb_publishable_2I1heHF349uAPasHguVouQ_-fwTTSnZ";
 var supabase2 = createClient(url, key, {
@@ -45635,7 +45635,7 @@ var supabase2 = createClient(url, key, {
 });
 var LOJA_NOME = define_import_meta_env_default.VITE_LOJA_NOME || "Essencial Make e Acess\xF3rios";
 
-// ../../home/user/pdv/src/lib/cupom.ts
+// src/lib/cupom.ts
 var NOMES_FORMA = {
   pix: "Pix",
   dinheiro: "Dinheiro",
@@ -45683,7 +45683,7 @@ function linkWhatsApp(telefone, texto) {
   return `https://wa.me/${t ?? ""}?text=${encodeURIComponent(texto)}`;
 }
 
-// ../../home/user/pdv/src/lib/variacao.ts
+// src/lib/variacao.ts
 init_define_import_meta_env();
 var curtoFornecedor = (f) => {
   const w = (f ?? "").trim().split(/\s+/)[0] ?? "";
@@ -45726,14 +45726,14 @@ function calcularVariacoes(produtos2) {
   return out;
 }
 
-// ../../home/user/pdv/src/components/CupomImagem.tsx
+// src/components/CupomImagem.tsx
 init_define_import_meta_env();
 var import_react = __toESM(require_react(), 1);
 
-// ../../home/user/pdv/src/lib/cupomImagem.ts
+// src/lib/cupomImagem.ts
 init_define_import_meta_env();
 
-// ../../home/user/pdv/src/lib/loja.ts
+// src/lib/loja.ts
 init_define_import_meta_env();
 var LOJA = {
   nome: define_import_meta_env_default.VITE_LOJA_NOME || "Essencial Make e Acess\xF3rios",
@@ -45742,7 +45742,7 @@ var LOJA = {
   cnpj: define_import_meta_env_default.VITE_LOJA_CNPJ || ""
 };
 
-// ../../home/user/pdv/src/lib/cupomImagem.ts
+// src/lib/cupomImagem.ts
 var L = 360;
 var ESCALA = 3;
 var PAD = 16;
@@ -45918,7 +45918,7 @@ async function gerarCupomPng(c) {
   return await new Promise((ok, erro) => canvas.toBlob((b) => b ? ok(b) : erro(new Error("N\xE3o consegui gerar a imagem")), "image/png"));
 }
 
-// ../../home/user/pdv/src/components/CupomImagem.tsx
+// src/components/CupomImagem.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
 var celular = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 function CupomImagem({ cupom, compacto = false, whatsapp }) {
@@ -45986,7 +45986,7 @@ function CupomImagem({ cupom, compacto = false, whatsapp }) {
   ] });
 }
 
-// ../../home/user/pdv/src/pages/Venda.tsx
+// src/pages/Venda.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var ORDENS = [
   { id: "preco", nome: "Menor pre\xE7o" },
@@ -46444,7 +46444,7 @@ function Venda() {
   ] });
 }
 
-// venda-teste.tsx
+// ../../../tmp/tc/venda-teste.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime());
 (0, import_client.createRoot)(document.getElementById("root")).render(
   /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "app", children: [
