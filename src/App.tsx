@@ -7,12 +7,14 @@ import Estoque from './pages/Estoque'
 import Vendas from './pages/Vendas'
 import Caixa from './pages/Caixa'
 import Painel from './pages/Painel'
+import Clientes from './pages/Clientes'
 import Logo from './components/Logo'
 
 const ABAS = [
   { id: 'venda', nome: 'Vender' },
   { id: 'estoque', nome: 'Estoque' },
   { id: 'vendas', nome: 'Vendas' },
+  { id: 'clientes', nome: 'Clientes' },
   { id: 'caixa', nome: 'Caixa' },
   { id: 'painel', nome: 'Painel' },
 ] as const
@@ -84,6 +86,7 @@ export default function App() {
         {aba === 'venda' && <Venda />}
         {aba === 'estoque' && <Estoque />}
         {aba === 'vendas' && <Vendas />}
+        {aba === 'clientes' && <Clientes />}
         {aba === 'caixa' && <Caixa />}
         {aba === 'painel' && <Painel />}
       </main>

@@ -268,3 +268,10 @@ main.modo-venda { overflow: clip; padding: 1rem 1.2rem 1.2rem; }
 .foto-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
 label.botao { display: inline-flex; align-items: center; padding: .5em 1em; border-radius: 12px; border: 1px solid var(--blush-forte); background: var(--blush); color: var(--rose-escuro); font-weight: 600; font-size: .88rem; cursor: pointer; margin: 0; }
 label.botao.desativado { opacity: .6; pointer-events: none; }
+
+/* clientes */
+.historico-cliente { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .55rem; }
+.historico-cliente li { border: 1px solid var(--borda); border-radius: 12px; padding: .6rem .75rem; background: var(--superficie); }
+.historico-cliente li.cancelada { opacity: .55; }
+.historico-cliente .hc-topo { display: flex; justify-content: space-between; gap: .5rem; font-size: .88rem; margin-bottom: .2rem; }
+.botao-link { display: inline-flex; align-items: center; padding: .5em 1em; border-radius: 12px; border: 1px solid var(--blush-forte); background: var(--blush); color: var(--rose-escuro); font-weight: 600; font-size: .88rem; text-decoration: none; }
