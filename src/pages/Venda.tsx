@@ -3,6 +3,14 @@ import { supabase } from '../lib/supabase'
 import type { FormaPagamento, ItemCarrinho, Produto } from '../lib/types'
 import { dinheiro, erroTexto, lerValor, semAcento } from '../lib/format'
 import { linkWhatsApp, textoCupom, type DadosCupom } from '../lib/cupom'
+import { calcularVariacoes } from '../lib/variacao'
+
+type Ordem = 'preco' | 'preco-desc' | 'nome'
+const ORDENS: { id: Ordem; nome: string }[] = [
+  { id: 'preco', nome: 'Menor preço' },
+  { id: 'preco-desc', nome: 'Maior preço' },
+  { id: 'nome', nome: 'Nome' },
+]
 
 type Filtro = { id: string; nome: string; testa: (p: Produto) => boolean }
 
@@ -29,6 +37,7 @@ export default function Venda() {
   const [formas, setFormas] = useState<FormaPagamento[]>([])
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState('todos')
+  const [ordem, setOrdem] = useState<Ordem>(() => (localStorage.getItem('pdv-ordem') as Ordem) || 'preco')
   const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([])
   const [forma, setForma] = useState('pix')
   const [parcelas, setParcelas] = useState(2)
@@ -53,16 +62,29 @@ export default function Venda() {
   }
   useEffect(() => { carregar() }, [])
 
+  useEffect(() => { localStorage.setItem('pdv-ordem', ordem) }, [ordem])
+
+  const variacoes = useMemo(() => calcularVariacoes(produtos), [produtos])
+
   const lista = useMemo(() => {
     const f = FILTROS.find((x) => x.id === filtro) ?? FILTROS[0]
     const partes = semAcento(busca.trim()).split(/\s+/).filter(Boolean)
-    return produtos.filter((p) => {
+    const filtrada = produtos.filter((p) => {
       if (!f.testa(p)) return false
       if (!partes.length) return true
-      const alvo = semAcento(`${p.codigo} ${p.codigo_barras ?? ''} ${p.nome} ${p.nome_cupom}`)
+      const alvo = semAcento(`${p.codigo} ${p.codigo_barras ?? ''} ${p.nome} ${p.nome_cupom} ${p.fornecedor ?? ''} ${variacoes.get(p.id) ?? ''}`)
       return partes.every((x) => alvo.includes(x))
     })
-  }, [busca, filtro, produtos])
+    const porNome = (a: Produto, b: Produto) =>
+      (a.nome_cupom || a.nome).localeCompare(b.nome_cupom || b.nome, 'pt-BR') ||
+      (variacoes.get(a.id) ?? '').localeCompare(variacoes.get(b.id) ?? '', 'pt-BR') ||
+      a.codigo.localeCompare(b.codigo)
+    return filtrada.sort((a, b) => {
+      if (ordem === 'nome') return porNome(a, b) || Number(a.preco) - Number(b.preco)
+      const d = Number(a.preco) - Number(b.preco)
+      return (ordem === 'preco' ? d : -d) || porNome(a, b)
+    })
+  }, [busca, filtro, ordem, produtos, variacoes])
 
   const noCarrinho = useMemo(() => new Map(carrinho.map((x) => [x.produto.id, x.quantidade])), [carrinho])
 
@@ -206,11 +228,20 @@ export default function Venda() {
             </span>
           ))}
         </div>
-        <div className="contagem">{lista.length} {lista.length === 1 ? 'produto' : 'produtos'}</div>
+        <div className="contagem">
+          <span>{lista.length} {lista.length === 1 ? 'produto' : 'produtos'}</span>
+          <label className="ordenar">
+            Ordenar
+            <select value={ordem} onChange={(e) => { setOrdem(e.target.value as Ordem); buscaRef.current?.focus() }}>
+              {ORDENS.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+            </select>
+          </label>
+        </div>
         <div className="rolagem">
         <div className="grade-produtos">
           {lista.map((p) => {
             const q = noCarrinho.get(p.id)
+            const v = variacoes.get(p.id)
             return (
               <button key={p.id} className={`produto ${ehMaq(p) ? 'maq' : 'bij'}`} onClick={() => adicionar(p)} title={`${p.codigo} · ${p.nome}`}>
                 {q ? <span className="qtd-no-carrinho">{q}</span> : null}
@@ -218,6 +249,7 @@ export default function Venda() {
                 <div>
                   <div className="tipo">{p.codigo}</div>
                   <div className="nome">{p.nome_cupom}</div>
+                  <div className="variacao">{v ?? ""}</div>
                 </div>
                 <div className="rodape">
                   <span className="preco-card">{dinheiro(p.preco)}</span>
@@ -255,7 +287,7 @@ export default function Venda() {
             <div className="item" key={x.produto.id}>
               <div>
                 <div className="nome">{x.produto.nome_cupom}</div>
-                <div className="sub">{x.produto.codigo}</div>
+                <div className="sub">{x.produto.codigo}{variacoes.get(x.produto.id) ? ` · ${variacoes.get(x.produto.id)}` : ''}</div>
               </div>
               <div className="total-item">{dinheiro(x.preco_unit * x.quantidade)}</div>
               <div className="controles">
