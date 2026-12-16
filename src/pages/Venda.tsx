@@ -4,6 +4,7 @@ import type { FormaPagamento, ItemCarrinho, Produto } from '../lib/types'
 import { dinheiro, erroTexto, lerValor, semAcento } from '../lib/format'
 import { linkWhatsApp, textoCupom, type DadosCupom } from '../lib/cupom'
 import { calcularVariacoes } from '../lib/variacao'
+import CupomImagem from '../components/CupomImagem'
 
 type Ordem = 'preco' | 'preco-desc' | 'nome'
 const ORDENS: { id: Ordem; nome: string }[] = [
@@ -191,14 +192,15 @@ export default function Venda() {
         <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
         <div className="mudo">Venda nº {concluida.cupom.numero} registrada</div>
         <p className="destaque">{dinheiro(concluida.cupom.total)}</p>
-        <pre className="cupom">{texto}</pre>
+        <CupomImagem cupom={concluida.cupom} />
         <div className="linha-botoes">
-          <a className="botao primario" href={linkWhatsApp(concluida.telefone || null, texto)} target="_blank" rel="noreferrer">
-            Enviar cupom no WhatsApp
+          <a className="botao" href={linkWhatsApp(concluida.telefone || null, texto)} target="_blank" rel="noreferrer">
+            Enviar texto no WhatsApp
           </a>
-          <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar cupom</button>
+          <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar texto</button>
           <button onClick={novaVenda}>Nova venda <kbd>F9</kbd></button>
         </div>
+        <details className="ver-texto"><summary>Ver o cupom em texto</summary><pre className="cupom">{texto}</pre></details>
         {!concluida.telefone && <p className="mudo pequeno">Sem telefone: o WhatsApp vai pedir para você escolher o contato.</p>}
       </div>
     )

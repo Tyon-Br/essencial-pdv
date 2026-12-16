@@ -4,6 +4,7 @@ import type { Venda } from '../lib/types'
 import { dataHora, dinheiro, erroTexto, hojeSP } from '../lib/format'
 import { NOMES_FORMA, linkWhatsApp, textoCupom } from '../lib/cupom'
 import PainelDevolucao from './Devolucao'
+import CupomImagem from '../components/CupomImagem'
 
 function limitesDia(dia: string) {
   // dia em São Paulo (UTC-3) -> intervalo em UTC
@@ -90,7 +91,12 @@ export default function Vendas() {
                 aberta === v.id && (
                   <tr key={v.id + '-d'} className="detalhe">
                     <td colSpan={5}>
-                      <pre className="cupom">{texto}</pre>
+                      <div className="detalhe-cupom">
+                        {v.status === 'concluida' && (
+                          <CupomImagem compacto cupom={{ ...v, cliente_nome: v.clientes?.nome, itens: v.venda_itens }} />
+                        )}
+                        <pre className="cupom">{texto}</pre>
+                      </div>
                       {v.observacao && <p className="mudo pequeno">{v.observacao}</p>}
                       {devs.length > 0 && (
                         <ul className="lista-dev">

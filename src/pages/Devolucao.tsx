@@ -179,7 +179,7 @@ export default function PainelDevolucao({ venda, onFechar, onFeito }: { venda: V
                       {dinheiro(i.valor_unit)} cada{i.restante < i.quantidade ? ` · ${i.quantidade - i.restante} já devolvido` : ''}
                     </div>
                     {e && e.quantidade > 0 && (
-                      <label className="check pequeno">
+                      <label className="marcar pequeno">
                         <input type="checkbox" checked={e.volta} onChange={(x) => setEscolhas((s) => ({ ...s, [i.id]: { ...e, volta: x.target.checked } }))} />
                         Volta para o estoque
                       </label>
