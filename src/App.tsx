@@ -67,6 +67,9 @@ export default function App() {
     )
 
   const email = session.user.email ?? ''
+  function sair() {
+    if (window.confirm('Deseja sair do PDV?\n\nIsso desconecta este computador. Para fechar só o comprovante, use "Nova venda".')) supabase.auth.signOut()
+  }
   return (
     <div className="app">
       <header className="topo">
@@ -78,8 +81,11 @@ export default function App() {
         </nav>
         <div className="usuario">
           {aba === 'venda' && <span className="atalhos"><kbd>F2</kbd> buscar · <kbd>F9</kbd> finalizar</span>}
-          <span className="avatar" title={email}>{email.charAt(0).toUpperCase()}</span>
-          <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button>
+          <span className="quem" title={email}>{email.split('@')[0]}</span>
+          <button className="botao-sair" onClick={sair} title="Sair do PDV (logout)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h11" /></svg>
+            Sair do PDV
+          </button>
         </div>
       </header>
       <main className={aba === 'venda' ? 'modo-venda' : ''}>

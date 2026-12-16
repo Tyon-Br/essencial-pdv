@@ -128,7 +128,9 @@ label.check input { width: auto; }
 .topo nav a:hover { color: var(--texto); }
 .topo nav a.ativa { background: var(--superficie); color: var(--texto); font-weight: 600; box-shadow: var(--sombra); }
 .topo .usuario { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
-.topo .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--blush); color: var(--rose-escuro); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.topo .quem { font-size: .78rem; color: var(--mudo); max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topo .botao-sair { display: inline-flex; align-items: center; gap: .35em; padding: .4em .75em; font-size: .8rem; border-radius: 999px; }
+.topo .botao-sair svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .atalhos { color: var(--mudo); font-size: .72rem; white-space: nowrap; }
 kbd { font-family: inherit; font-size: .7rem; background: var(--superficie); border: 1px solid var(--borda); border-bottom-width: 2px; border-radius: 6px; padding: .05em .4em; color: var(--texto); }
 main { overflow: auto; padding: 1.2rem; }
@@ -254,7 +256,7 @@ main.modo-venda { overflow: clip; padding: 1rem 1.2rem 1.2rem; }
   .app { height: auto; min-height: 100%; overflow: visible; display: block; }
   .topo { position: sticky; top: 0; flex-wrap: wrap; gap: .5rem; padding: .6rem .8rem; }
   .topo nav { order: 3; width: 100%; max-width: none; }
-  .atalhos { display: none; }
+  .atalhos, .topo .quem { display: none; }
   main, main.modo-venda { overflow: visible; padding: .7rem; }
   .venda { height: auto; grid-template-columns: 1fr; }
   .catalogo { padding-bottom: 1rem; }
