@@ -256,36 +256,44 @@ export default function Venda() {
       <div className="concluida-fundo" onClick={e => { if (e.target === e.currentTarget) novaVenda() }}>
       <div className="card concluida">
         <button className="fechar-x" onClick={novaVenda} aria-label="Fechar e começar nova venda" title="Fechar (Esc)">✕</button>
-        <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
-        <div className="mudo">Venda nº {concluida.cupom.numero} registrada</div>
-        <p className="destaque">{dinheiro(concluida.cupom.total)}</p>
-        {concluida.cupom.recebido != null && (
-          <p className="troco-final">Recebido {dinheiro(concluida.cupom.recebido)} · <b>Troco {dinheiro(concluida.cupom.troco ?? 0)}</b></p>
-        )}
-        <label className={telOk ? 'tel-cupom ok' : 'tel-cupom'}>
-          <span>WhatsApp da cliente</span>
-          <input ref={telRef} inputMode="tel" placeholder="(43) 99999-9999" value={telCupom}
-            onChange={(e) => { setTelCupom(e.target.value); setPedirNumero(false) }} autoFocus={!concluida.telefone} />
-        </label>
-        {!telOk && pedirNumero && (
-          <div className="aviso-numero">
-            <b>{telCupom.trim() ? 'Confira o número: falta o DDD ou algum dígito.' : 'Antes de enviar, digite o WhatsApp da cliente.'}</b>
-            <span>Assim a conversa dela já abre direto.</span>
-            <button className="link" onClick={() => { setSemNumeroOk(true); setPedirNumero(false) }}>Enviar sem número (escolher o contato no WhatsApp)</button>
-          </div>
-        )}
-        {!telOk && !pedirNumero && !semNumeroOk && <p className="mudo pequeno">{telCupom.trim() ? 'Confira o número com DDD.' : 'Digite o celular para abrir direto a conversa dela.'}</p>}
-        <CupomImagem cupom={concluida.cupom} whatsapp={zap} podeAbrir={podeAbrir} />
-        <div className="linha-botoes">
-          <a className="botao" href={zap} target="_blank" rel="noreferrer" onClick={(e) => { if (!podeAbrir()) e.preventDefault() }}>
-            Enviar texto no WhatsApp
-          </a>
-          <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar texto</button>
-        </div>
-        <details className="ver-texto"><summary>Ver o cupom em texto</summary><pre className="cupom">{texto}</pre></details>
-        <div className="concluida-acoes">
-          <button className="primario nova-venda" onClick={novaVenda}>Nova venda <kbd>F9</kbd></button>
-        </div>
+        <CupomImagem cupom={concluida.cupom} whatsapp={zap} podeAbrir={podeAbrir}
+          antes={<>
+            <div className="concluida-topo">
+              <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+              <div>
+                <div className="mudo">Venda nº {concluida.cupom.numero} registrada</div>
+                <p className="destaque">{dinheiro(concluida.cupom.total)}</p>
+              </div>
+            </div>
+            {concluida.cupom.recebido != null && (
+              <p className="troco-final">Recebido {dinheiro(concluida.cupom.recebido)} · <b>Troco {dinheiro(concluida.cupom.troco ?? 0)}</b></p>
+            )}
+            <div className="passo">1. Enviar o cupom para a cliente</div>
+            <label className={telOk ? 'tel-cupom ok' : 'tel-cupom'}>
+              <span>WhatsApp da cliente</span>
+              <input ref={telRef} inputMode="tel" placeholder="(43) 99999-9999" value={telCupom}
+                onChange={(e) => { setTelCupom(e.target.value); setPedirNumero(false) }} autoFocus={!concluida.telefone} />
+            </label>
+            {!telOk && pedirNumero && (
+              <div className="aviso-numero">
+                <b>{telCupom.trim() ? 'Confira o número: falta o DDD ou algum dígito.' : 'Antes de enviar, digite o WhatsApp da cliente.'}</b>
+                <span>Assim a conversa dela já abre direto.</span>
+                <button className="link" onClick={() => { setSemNumeroOk(true); setPedirNumero(false) }}>Enviar sem número (escolher o contato no WhatsApp)</button>
+              </div>
+            )}
+          </>}
+          depois={<>
+            <div className="linha-botoes texto-zap">
+              <a className="botao" href={zap} target="_blank" rel="noreferrer" onClick={(e) => { if (!podeAbrir()) e.preventDefault() }}>
+                Enviar só o texto
+              </a>
+              <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar texto</button>
+            </div>
+            <details className="ver-texto"><summary>Ver o cupom em texto</summary><pre className="cupom">{texto}</pre></details>
+            <div className="passo">2. Depois de enviar</div>
+            <button className="nova-venda" onClick={novaVenda}>Começar nova venda <kbd>F9</kbd></button>
+          </>}
+        />
       </div>
       </div>
     )

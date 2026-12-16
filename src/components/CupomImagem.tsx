@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { DadosCupom } from '../lib/cupom'
 import { gerarCupomPng } from '../lib/cupomImagem'
 
@@ -11,7 +11,11 @@ import { gerarCupomPng } from '../lib/cupomImagem'
  */
 const celular = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
-export default function CupomImagem({ cupom, compacto = false, whatsapp, podeAbrir }: { cupom: DadosCupom; compacto?: boolean; whatsapp?: string; podeAbrir?: () => boolean }) {
+export default function CupomImagem({ cupom, compacto = false, whatsapp, podeAbrir, antes, depois }: {
+  cupom: DadosCupom; compacto?: boolean; whatsapp?: string; podeAbrir?: () => boolean
+  /** Com antes/depois, mostra a prévia à esquerda e as ações numa coluna à direita. */
+  antes?: ReactNode; depois?: ReactNode
+}) {
   const [blob, setBlob] = useState<Blob | null>(null)
   const [url, setUrl] = useState('')
   const [aviso, setAviso] = useState('')
@@ -64,17 +68,37 @@ export default function CupomImagem({ cupom, compacto = false, whatsapp, podeAbr
     }
   }
 
+  const imagem = url ? <img src={url} alt={`Cupom da venda nº ${cupom.numero}`} /> : <div className="cupom-carregando">Gerando cupom…</div>
+  const botoes = (
+    <>
+      {celular && podeCompartilhar && <button className="primario" onClick={compartilhar}>Enviar imagem</button>}
+      {url && whatsapp && <button className={celular && podeCompartilhar ? '' : 'primario'} onClick={copiarEAbrir}>{podeCopiar ? 'Copiar e abrir WhatsApp' : 'Baixar e abrir WhatsApp'}</button>}
+      {url && !whatsapp && <button onClick={baixar}>Baixar imagem</button>}
+      {podeCopiar && <button onClick={copiar}>Copiar imagem</button>}
+      {!celular && podeCompartilhar && <button onClick={compartilhar}>Compartilhar</button>}
+    </>
+  )
+  const avisoEl = aviso && <p className={aviso.startsWith('Imagem copiada') ? 'aviso-cupom ok' : 'aviso-cupom'}>{aviso}</p>
+
+  if (antes !== undefined || depois !== undefined) {
+    return (
+      <div className="cupom-img lado">
+        <div className="cupom-acoes">
+          {antes}
+          <div className="pilha-botoes">{botoes}</div>
+          {avisoEl}
+          {depois}
+        </div>
+        <div className="cupom-previa">{imagem}</div>
+      </div>
+    )
+  }
+
   return (
     <div className={compacto ? 'cupom-img compacto' : 'cupom-img'}>
-      {url ? <img src={url} alt={`Cupom da venda nº ${cupom.numero}`} /> : <div className="cupom-carregando">Gerando cupom…</div>}
-      <div className="linha-botoes">
-        {celular && podeCompartilhar && <button className="primario" onClick={compartilhar}>Enviar imagem</button>}
-        {url && whatsapp && <button className={celular && podeCompartilhar ? '' : 'primario'} onClick={copiarEAbrir}>{podeCopiar ? 'Copiar e abrir WhatsApp' : 'Baixar e abrir WhatsApp'}</button>}
-        {url && !whatsapp && <button onClick={baixar}>Baixar imagem</button>}
-        {podeCopiar && <button onClick={copiar}>Copiar imagem</button>}
-        {!celular && podeCompartilhar && <button onClick={compartilhar}>Compartilhar</button>}
-      </div>
-      {aviso && <p className={aviso.startsWith('Imagem copiada') ? 'aviso-cupom ok' : 'aviso-cupom'}>{aviso}</p>}
+      {imagem}
+      <div className="linha-botoes">{botoes}</div>
+      {avisoEl}
     </div>
   )
 }
