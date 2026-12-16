@@ -43,6 +43,7 @@ export default function Venda() {
   const [forma, setForma] = useState('pix')
   const [parcelas, setParcelas] = useState(2)
   const [descontoTxt, setDescontoTxt] = useState('')
+  const [recebidoTxt, setRecebidoTxt] = useState('')
   const [descontoModo, setDescontoModo] = useState<'reais' | 'pct'>('reais')
   const [mostrarCliente, setMostrarCliente] = useState(false)
   const [telefone, setTelefone] = useState('')
@@ -130,9 +131,15 @@ export default function Venda() {
     subtotal,
   )
   const total = subtotal - desconto
+  // Pagamento em dinheiro: quanto a cliente entregou e o troco
+  const recebido = forma === 'dinheiro' && recebidoTxt.trim() ? lerValor(recebidoTxt) : null
+  const troco = recebido !== null ? Math.round((recebido - total) * 100) / 100 : null
+  const faltaDinheiro = troco !== null && troco < 0
+  const notas = [5, 10, 20, 50, 100, 200].filter((n) => n > total + 0.004).slice(0, 3)
 
   async function finalizar() {
     if (!carrinho.length || salvando) return
+    if (faltaDinheiro) { setErro(`O valor recebido é menor que o total. Faltam ${dinheiro(-(troco ?? 0))}.`); return }
     setSalvando(true); setErro('')
     try {
       const { data, error } = await supabase.rpc('registrar_venda', {
@@ -156,10 +163,12 @@ export default function Venda() {
           desconto,
           total: Number(r.total),
           cliente_nome: nomeCliente || null,
+          recebido,
+          troco: recebido !== null ? troco : null,
           itens: carrinho.map((x) => ({ codigo: x.produto.codigo, nome_cupom: x.produto.nome_cupom, quantidade: x.quantidade, preco_unit: x.preco_unit })),
         },
       })
-      setCarrinho([]); setDescontoTxt(''); setTelefone(''); setNomeCliente(''); setForma('pix'); setMostrarCliente(false)
+      setCarrinho([]); setDescontoTxt(''); setRecebidoTxt(''); setTelefone(''); setNomeCliente(''); setForma('pix'); setMostrarCliente(false)
       carregar()
     } catch (e) {
       setErro(erroTexto(e))
@@ -192,6 +201,9 @@ export default function Venda() {
         <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
         <div className="mudo">Venda nº {concluida.cupom.numero} registrada</div>
         <p className="destaque">{dinheiro(concluida.cupom.total)}</p>
+        {concluida.cupom.recebido != null && (
+          <p className="troco-final">Recebido {dinheiro(concluida.cupom.recebido)} · <b>Troco {dinheiro(concluida.cupom.troco ?? 0)}</b></p>
+        )}
         <CupomImagem cupom={concluida.cupom} whatsapp={linkWhatsApp(concluida.telefone || null, texto)} />
         <div className="linha-botoes">
           <a className="botao" href={linkWhatsApp(concluida.telefone || null, texto)} target="_blank" rel="noreferrer">
@@ -341,6 +353,23 @@ export default function Venda() {
             </label>
           )}
 
+          {forma === 'dinheiro' && (
+            <div className="recebido">
+              <label>Valor recebido
+                <input inputMode="decimal" placeholder={dinheiro(total)} value={recebidoTxt} onChange={(e) => setRecebidoTxt(e.target.value)} />
+              </label>
+              <div className="notas">
+                <button onClick={() => setRecebidoTxt(String(total.toFixed(2)).replace('.', ','))}>Exato</button>
+                {notas.map((n) => <button key={n} onClick={() => setRecebidoTxt(String(n))}>{dinheiro(n)}</button>)}
+              </div>
+              {troco !== null && (
+                <div className={faltaDinheiro ? 'troco falta' : 'troco'}>
+                  <span>{faltaDinheiro ? 'Falta' : 'Troco'}</span><b>{dinheiro(Math.abs(troco))}</b>
+                </div>
+              )}
+            </div>
+          )}
+
           {mostrarCliente ? (
             <div className="cliente">
               <label>WhatsApp
@@ -355,7 +384,7 @@ export default function Venda() {
           )}
 
           {erro && <p className="aviso">{erro}</p>}
-          <button className="primario grande finalizar" disabled={!carrinho.length || salvando} onClick={finalizar}>
+          <button className="primario grande finalizar" disabled={!carrinho.length || salvando || faltaDinheiro} onClick={finalizar}>
             <span>{salvando ? 'Registrando…' : 'Finalizar venda'}</span>
             <span>{dinheiro(total)} <kbd>F9</kbd></span>
           </button>

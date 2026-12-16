@@ -324,3 +324,14 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
 .lanc-caixa { margin-top: .8rem; }
 .linha-lanc { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 .linha-lanc input:not(.curto) { flex: 1; min-width: 12em; }
+
+/* Venda em dinheiro: valor recebido e troco */
+.recebido { background: var(--suave); border-radius: 14px; padding: .6rem .75rem; margin: 0 0 .6rem; }
+.recebido label { margin: 0; }
+.recebido .notas { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .45rem; }
+.recebido .notas button { padding: .35em .7em; font-size: .8rem; border-radius: 999px; background: var(--superficie); }
+.recebido .troco { display: flex; justify-content: space-between; align-items: baseline; margin-top: .5rem; font-size: 1.05rem; }
+.recebido .troco b { font-size: 1.35rem; color: var(--ok); }
+.recebido .troco.falta b { color: var(--perigo); }
+.troco-final { margin: -.3rem 0 .4rem; font-size: 1rem; }
+.troco-final b { color: var(--ok); }

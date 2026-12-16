@@ -18,6 +18,8 @@ export type DadosCupom = {
   desconto: number
   total: number
   cliente_nome?: string | null
+  recebido?: number | null
+  troco?: number | null
   itens: { nome_cupom: string; quantidade: number; preco_unit: number; codigo?: string }[]
 }
 
@@ -42,6 +44,10 @@ export function textoCupom(c: DadosCupom): string {
   linhas.push(`*Total: ${dinheiro(c.total)}*`)
   const forma = NOMES_FORMA[c.forma_pagamento] ?? c.forma_pagamento
   linhas.push(`Pagamento: ${forma}${c.forma_pagamento === 'credito_parcelado' ? ` em ${c.parcelas}x` : ''}`)
+  if (c.recebido != null) {
+    linhas.push(`Valor recebido: ${dinheiro(c.recebido)}`)
+    linhas.push(`Troco: ${dinheiro(c.troco ?? 0)}`)
+  }
   linhas.push('')
   linhas.push('Obrigada pela preferência!')
   linhas.push('_Este cupom não é documento fiscal._')

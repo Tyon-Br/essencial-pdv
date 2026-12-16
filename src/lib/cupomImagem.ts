@@ -118,6 +118,10 @@ export async function gerarCupomPng(c: DadosCupom): Promise<Blob> {
   const forma = NOMES_FORMA[c.forma_pagamento] ?? c.forma_pagamento
   const parcelado = c.forma_pagamento === 'credito_parcelado' && c.parcelas > 1
   linhas.push({ tipo: 'par', esq: parcelado ? `${forma} ${c.parcelas}x de ${reais(Number(c.total) / c.parcelas)}` : forma, dir: reais(c.total), fonte: ft, altura: 16 })
+  if (c.recebido != null) {
+    linhas.push({ tipo: 'par', esq: 'Valor recebido', dir: reais(c.recebido), fonte: ft, altura: 16 })
+    linhas.push({ tipo: 'par', esq: 'Troco', dir: reais(c.troco ?? 0), fonte: f(700, 12.5), altura: 19 })
+  }
 
   // Consumidor e data
   linhas.push({ tipo: 'espaco', altura: 18 })
