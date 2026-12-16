@@ -18,7 +18,7 @@ export type DadosCupom = {
   desconto: number
   total: number
   cliente_nome?: string | null
-  itens: { nome_cupom: string; quantidade: number; preco_unit: number }[]
+  itens: { nome_cupom: string; quantidade: number; preco_unit: number; codigo?: string }[]
 }
 
 /** Texto do cupom de venda (não fiscal), pronto para o WhatsApp. */

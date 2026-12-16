@@ -13,7 +13,9 @@ function limitesDia(dia: string) {
   return [ini.toISOString(), fim.toISOString()]
 }
 
-const CAMPOS = '*, clientes!vendas_cliente_id_fkey(nome, telefone), venda_itens(id, produto_id, nome_cupom, quantidade, preco_unit, total), ' +
+const itensCupom = (v: Venda) => v.venda_itens.map((i) => ({ ...i, codigo: i.produtos?.codigo }))
+
+const CAMPOS = '*, clientes!vendas_cliente_id_fkey(nome, telefone), venda_itens(id, produto_id, nome_cupom, quantidade, preco_unit, total, produtos(codigo)), ' +
   'devolucoes!devolucoes_venda_id_fkey(id, numero, criado_em, tipo, valor_credito, valor_troca, valor_reembolso, forma_reembolso, motivo, devolucao_itens(nome_cupom, quantidade, volta_estoque))'
 
 export default function Vendas() {
@@ -75,7 +77,7 @@ export default function Vendas() {
           <thead><tr><th>Nº</th><th>Hora</th><th>Cliente</th><th>Pagamento</th><th className="dir">Total</th></tr></thead>
           <tbody>
             {vendas.map((v) => {
-              const texto = textoCupom({ ...v, cliente_nome: v.clientes?.nome, itens: v.venda_itens })
+              const texto = textoCupom({ ...v, cliente_nome: v.clientes?.nome, itens: itensCupom(v) })
               const devs = [...(v.devolucoes ?? [])].sort((a, b) => a.numero - b.numero)
               return [
                 <tr key={v.id} onClick={() => setAberta(aberta === v.id ? null : v.id)} className={v.status === 'cancelada' ? 'cancelada' : ''}>

@@ -156,7 +156,7 @@ export default function Venda() {
           desconto,
           total: Number(r.total),
           cliente_nome: nomeCliente || null,
-          itens: carrinho.map((x) => ({ nome_cupom: x.produto.nome_cupom, quantidade: x.quantidade, preco_unit: x.preco_unit })),
+          itens: carrinho.map((x) => ({ codigo: x.produto.codigo, nome_cupom: x.produto.nome_cupom, quantidade: x.quantidade, preco_unit: x.preco_unit })),
         },
       })
       setCarrinho([]); setDescontoTxt(''); setTelefone(''); setNomeCliente(''); setForma('pix'); setMostrarCliente(false)

@@ -1,22 +1,25 @@
-import { dataHora, dinheiro } from './format'
+import { dataHora } from './format'
 import { NOMES_FORMA, type DadosCupom } from './cupom'
+import { LOJA } from './loja'
 
 /**
- * Desenha o cupom da venda como imagem (PNG), no visual da loja:
- * faixa rosa com o logo, papel branco com borda serrilhada, itens, total e agradecimento.
- * Feito só com Canvas, sem biblioteca, para funcionar offline no navegador.
+ * Comprovante da venda em imagem (PNG), no estilo de cupom de impressora térmica:
+ * logo no topo, fundo branco, letra preta, dados da loja, tabela de itens e totais.
+ * Feito só com Canvas, sem biblioteca.
  */
 
-const L = 400            // largura lógica do cupom
-const ESCALA = 2         // desenha em 2x para ficar nítido no celular
-const MARGEM = 22        // fundo rosa em volta do papel
-const PAD = 26           // respiro interno do papel
-const ROSA_LOGO = '#f9cdcc'
-const ROSA = '#a65a6d'
-const OURO = '#9a7432'
-const TEXTO = '#3a2a2f'
-const MUDO = '#8c7b7f'
-const FONTE = "'Plus Jakarta Sans', system-ui, sans-serif"
+const L = 360            // largura lógica (parecida com bobina de 80 mm)
+const ESCALA = 3         // desenha em 3x para ficar nítido no celular
+const PAD = 16
+const PRETO = '#111111'
+const FONTE = "Arial, 'Helvetica Neue', Helvetica, sans-serif"
+const LARGURA_LOGO = 250
+
+const num = (v: number, casas = 2) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
+const reais = (v: number) => `R$ ${num(v)}`
+
+// Colunas da tabela (posição da borda direita, exceto Cód, Descrição e Un, que alinham à esquerda)
+const X = { cod: PAD, desc: PAD + 40, qtde: 150, un: 158, unit: 234, desconto: 280, total: L - PAD }
 
 let logoPromessa: Promise<HTMLImageElement | null> | null = null
 function carregarLogo() {
@@ -31,11 +34,12 @@ function carregarLogo() {
   return logoPromessa
 }
 
+type Celula = { txt: string; x: number; alinha: CanvasTextAlign }
 type Linha =
-  | { tipo: 'texto'; txt: string; fonte: string; cor: string; alinha?: CanvasTextAlign; altura: number; espacamento?: number }
-  | { tipo: 'par'; esq: string; dir: string; fonte: string; cor: string; corDir?: string; fonteDir?: string; altura: number }
-  | { tipo: 'tracejado'; altura: number }
-  | { tipo: 'selo'; txt: string; altura: number }
+  | { tipo: 'centro'; txt: string; fonte: string; altura: number }
+  | { tipo: 'cols'; cels: Celula[]; fonte: string; altura: number }
+  | { tipo: 'par'; esq: string; dir: string; fonte: string; altura: number }
+  | { tipo: 'regua'; altura: number }
   | { tipo: 'espaco'; altura: number }
 
 function quebrar(ctx: CanvasRenderingContext2D, txt: string, fonte: string, largura: number): string[] {
@@ -52,155 +56,122 @@ function quebrar(ctx: CanvasRenderingContext2D, txt: string, fonte: string, larg
 }
 
 export async function gerarCupomPng(c: DadosCupom): Promise<Blob> {
-  try { await document.fonts?.ready } catch { /* sem fontes carregadas, usa a do sistema */ }
   const logo = await carregarLogo()
-
   const medida = document.createElement('canvas').getContext('2d')!
-  const larguraUtil = L - 2 * MARGEM - 2 * PAD
-  const f = (peso: number, tam: number) => `${peso} ${tam}px ${FONTE}`
+  const f = (peso: 400 | 700, tam: number) => `${peso} ${tam}px ${FONTE}`
+  const largura = L - 2 * PAD
 
   const linhas: Linha[] = []
-  linhas.push({ tipo: 'texto', txt: 'CUPOM DE VENDA', fonte: f(700, 11), cor: OURO, alinha: 'center', altura: 18, espacamento: 3 })
-  linhas.push({ tipo: 'texto', txt: `Nº ${c.numero}`, fonte: f(700, 22), cor: TEXTO, alinha: 'center', altura: 30 })
-  linhas.push({ tipo: 'texto', txt: dataHora(c.criado_em), fonte: f(500, 12), cor: MUDO, alinha: 'center', altura: 18 })
-  if (c.cliente_nome) linhas.push({ tipo: 'texto', txt: `Cliente: ${c.cliente_nome}`, fonte: f(600, 12.5), cor: TEXTO, alinha: 'center', altura: 20 })
-  linhas.push({ tipo: 'tracejado', altura: 26 })
+  const centro = (txt: string, fonte: string, altura: number) => {
+    for (const t of quebrar(medida, txt, fonte, largura)) linhas.push({ tipo: 'centro', txt: t, fonte, altura })
+  }
 
+  // Cabeçalho da loja
+  centro(LOJA.nome, f(700, 16), 23)
+  if (LOJA.cnpj) centro(`CNPJ: ${LOJA.cnpj}`, f(400, 12), 17)
+  centro(LOJA.endereco, f(400, 12), 17)
+  if (LOJA.telefone) centro(`Telefone: ${LOJA.telefone}`, f(400, 12), 17)
+  linhas.push({ tipo: 'espaco', altura: 10 })
+  centro(`Comprovante de venda nº ${c.numero}`, f(700, 13), 20)
+  linhas.push({ tipo: 'regua', altura: 12 })
+
+  // Tabela de itens
+  linhas.push({
+    tipo: 'cols', fonte: f(700, 10.5), altura: 16, cels: [
+      { txt: 'Cód', x: X.cod, alinha: 'left' }, { txt: 'Descrição', x: X.desc, alinha: 'left' },
+      { txt: 'Qtde', x: X.qtde, alinha: 'right' }, { txt: 'Un', x: X.un, alinha: 'left' },
+      { txt: 'Vl Unit', x: X.unit, alinha: 'right' }, { txt: 'Desc', x: X.desconto, alinha: 'right' },
+      { txt: 'Total', x: X.total, alinha: 'right' },
+    ],
+  })
+  const fi = f(400, 11)
+  let pecas = 0
   for (const i of c.itens) {
-    for (const t of quebrar(medida, i.nome_cupom, f(600, 13.5), larguraUtil)) {
-      linhas.push({ tipo: 'texto', txt: t, fonte: f(600, 13.5), cor: TEXTO, altura: 18 })
-    }
+    pecas += i.quantidade
+    quebrar(medida, i.nome_cupom, fi, X.total - X.desc).forEach((t, k) => linhas.push({
+      tipo: 'cols', fonte: fi, altura: 15, cels: [
+        ...(k === 0 && i.codigo ? [{ txt: i.codigo, x: X.cod, alinha: 'left' as const }] : []),
+        { txt: t, x: X.desc, alinha: 'left' },
+      ],
+    }))
     linhas.push({
-      tipo: 'par', esq: `${i.quantidade} × ${dinheiro(i.preco_unit)}`, dir: dinheiro(Number(i.preco_unit) * i.quantidade),
-      fonte: f(500, 12.5), cor: MUDO, corDir: TEXTO, fonteDir: f(600, 13), altura: 24,
+      tipo: 'cols', fonte: fi, altura: 17, cels: [
+        { txt: num(i.quantidade, 3), x: X.qtde, alinha: 'right' }, { txt: 'UN', x: X.un, alinha: 'left' },
+        { txt: num(i.preco_unit), x: X.unit, alinha: 'right' }, { txt: num(0), x: X.desconto, alinha: 'right' },
+        { txt: num(Number(i.preco_unit) * i.quantidade), x: X.total, alinha: 'right' },
+      ],
     })
-    linhas.push({ tipo: 'espaco', altura: 4 })
   }
-  linhas.push({ tipo: 'tracejado', altura: 24 })
 
-  if (Number(c.desconto) > 0) {
-    linhas.push({ tipo: 'par', esq: 'Subtotal', dir: dinheiro(c.subtotal), fonte: f(500, 13), cor: MUDO, corDir: TEXTO, altura: 22 })
-    linhas.push({ tipo: 'par', esq: 'Desconto', dir: `− ${dinheiro(c.desconto)}`, fonte: f(500, 13), cor: MUDO, corDir: ROSA, altura: 24 })
-  }
-  linhas.push({ tipo: 'par', esq: 'Total', dir: dinheiro(c.total), fonte: f(700, 16), cor: TEXTO, corDir: ROSA, fonteDir: f(700, 24), altura: 38 })
+  // Totais
+  const ft = f(400, 11.5)
+  linhas.push({ tipo: 'espaco', altura: 2 })
+  linhas.push({ tipo: 'par', esq: 'Qtd. total de itens', dir: num(pecas, 3), fonte: ft, altura: 16 })
+  linhas.push({ tipo: 'par', esq: 'Valor dos produtos', dir: reais(c.subtotal), fonte: ft, altura: 16 })
+  linhas.push({ tipo: 'par', esq: 'Desconto (-)', dir: reais(c.desconto), fonte: ft, altura: 16 })
+  linhas.push({ tipo: 'par', esq: 'Valor total', dir: reais(c.total), fonte: ft, altura: 16 })
+  linhas.push({ tipo: 'par', esq: 'Valor a Pagar', dir: reais(c.total), fonte: f(700, 12.5), altura: 19 })
+  linhas.push({ tipo: 'par', esq: 'FORMA DE PAGAMENTO', dir: '', fonte: ft, altura: 16 })
   const forma = NOMES_FORMA[c.forma_pagamento] ?? c.forma_pagamento
-  linhas.push({ tipo: 'selo', txt: `${forma}${c.forma_pagamento === 'credito_parcelado' ? ` em ${c.parcelas}x de ${dinheiro(Number(c.total) / c.parcelas)}` : ''}`, altura: 40 })
-  linhas.push({ tipo: 'tracejado', altura: 26 })
-  linhas.push({ tipo: 'texto', txt: 'Obrigada pela preferência', fonte: `400 30px 'Great Vibes', cursive`, cor: OURO, alinha: 'center', altura: 40 })
-  linhas.push({ tipo: 'texto', txt: 'Volte sempre ♡', fonte: f(600, 12), cor: ROSA, alinha: 'center', altura: 22 })
-  linhas.push({ tipo: 'texto', txt: 'Este cupom não é documento fiscal.', fonte: f(500, 10.5), cor: MUDO, alinha: 'center', altura: 16 })
+  const parcelado = c.forma_pagamento === 'credito_parcelado' && c.parcelas > 1
+  linhas.push({ tipo: 'par', esq: parcelado ? `${forma} ${c.parcelas}x de ${reais(Number(c.total) / c.parcelas)}` : forma, dir: reais(c.total), fonte: ft, altura: 16 })
 
-  const altLogo = logo ? Math.round(((L - 2 * MARGEM) * logo.height) / logo.width) : 70
-  const altConteudo = linhas.reduce((s, l) => s + l.altura, 0)
-  const SERRA = 7
-  const altPapel = PAD + altConteudo + PAD
-  const A = MARGEM + altLogo + altPapel + SERRA + MARGEM
+  // Consumidor e data
+  linhas.push({ tipo: 'espaco', altura: 18 })
+  centro('CONSUMIDOR', f(700, 12.5), 19)
+  centro(c.cliente_nome || 'Consumidor não identificado', f(400, 12), 17)
+  linhas.push({ tipo: 'espaco', altura: 22 })
+  centro(dataHora(c.criado_em).replace(',', ''), f(700, 12.5), 19)
+  linhas.push({ tipo: 'espaco', altura: 8 })
+  centro('Obrigada pela preferência!', f(400, 11.5), 17)
+
+  const altLogo = logo ? Math.round((LARGURA_LOGO * logo.height) / logo.width) : 0
+  const topo = PAD + (logo ? altLogo + 12 : 0)
+  const A = topo + linhas.reduce((s, l) => s + l.altura, 0) + PAD
 
   const canvas = document.createElement('canvas')
   canvas.width = L * ESCALA
   canvas.height = A * ESCALA
   const ctx = canvas.getContext('2d')!
   ctx.scale(ESCALA, ESCALA)
-
-  // Fundo rosa: usa a cor do canto do próprio logo, para a imagem dele não "aparecer" como um bloco
-  let fundo = ROSA_LOGO
-  if (logo) {
-    try {
-      const t = document.createElement('canvas').getContext('2d')!
-      t.drawImage(logo, 0, 0)
-      const [r0, g0, b0] = t.getImageData(3, 3, 1, 1).data
-      fundo = `rgb(${r0}, ${g0}, ${b0})`
-    } catch { /* mantém a cor padrão */ }
-  }
-  ctx.fillStyle = fundo
+  ctx.imageSmoothingQuality = 'high'
+  ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, L, A)
 
-  // Logo no topo
   if (logo) {
-    ctx.drawImage(logo, MARGEM, MARGEM, L - 2 * MARGEM, altLogo)
-  } else {
-    ctx.fillStyle = OURO
-    ctx.font = `400 44px 'Great Vibes', cursive`
-    ctx.textAlign = 'center'
-    ctx.fillText('Essencial', L / 2, MARGEM + 48)
+    // Logo com cantos arredondados, centralizado no topo
+    const lx = (L - LARGURA_LOGO) / 2, ly = PAD, r = 10
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(lx + r, ly)
+    ctx.arcTo(lx + LARGURA_LOGO, ly, lx + LARGURA_LOGO, ly + altLogo, r)
+    ctx.arcTo(lx + LARGURA_LOGO, ly + altLogo, lx, ly + altLogo, r)
+    ctx.arcTo(lx, ly + altLogo, lx, ly, r)
+    ctx.arcTo(lx, ly, lx + LARGURA_LOGO, ly, r)
+    ctx.closePath()
+    ctx.clip()
+    ctx.drawImage(logo, lx, ly, LARGURA_LOGO, altLogo)
+    ctx.restore()
   }
 
-  // Papel branco com sombra e base serrilhada
-  const x0 = MARGEM, x1 = L - MARGEM, y0 = MARGEM + altLogo, y1 = y0 + altPapel
-  ctx.save()
-  ctx.shadowColor = 'rgba(120, 60, 70, .18)'
-  ctx.shadowBlur = 16
-  ctx.shadowOffsetY = 4
-  ctx.fillStyle = '#ffffff'
-  ctx.beginPath()
-  const r = 14
-  ctx.moveTo(x0, y0 + r)
-  ctx.quadraticCurveTo(x0, y0, x0 + r, y0)
-  ctx.lineTo(x1 - r, y0)
-  ctx.quadraticCurveTo(x1, y0, x1, y0 + r)
-  ctx.lineTo(x1, y1)
-  const dentes = Math.round((x1 - x0) / 14)
-  const passo = (x1 - x0) / dentes
-  for (let k = 0; k < dentes; k++) {
-    ctx.lineTo(x1 - passo * (k + 0.5), y1 + SERRA)
-    ctx.lineTo(x1 - passo * (k + 1), y1)
-  }
-  ctx.closePath()
-  ctx.fill()
-  ctx.restore()
-
-  // Conteúdo
-  const xe = x0 + PAD, xd = x1 - PAD
-  let y = y0 + PAD
+  ctx.fillStyle = PRETO
+  ctx.strokeStyle = PRETO
   ctx.textBaseline = 'alphabetic'
+  let y = topo
   for (const l of linhas) {
-    const base = y + l.altura * 0.72
-    if (l.tipo === 'texto') {
+    const base = y + l.altura * 0.75
+    if (l.tipo === 'centro') {
+      ctx.font = l.fonte; ctx.textAlign = 'center'; ctx.fillText(l.txt, L / 2, base)
+    } else if (l.tipo === 'cols') {
       ctx.font = l.fonte
-      ctx.fillStyle = l.cor
-      ctx.textAlign = l.alinha ?? 'left'
-      const xt = l.alinha === 'center' ? L / 2 : l.alinha === 'right' ? xd : xe
-      if (l.espacamento && 'letterSpacing' in ctx) {
-        (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${l.espacamento}px`
-        ctx.fillText(l.txt, xt + l.espacamento / 2, base)
-        ;(ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px'
-      } else ctx.fillText(l.txt, xt, base)
+      for (const cel of l.cels) { ctx.textAlign = cel.alinha; ctx.fillText(cel.txt, cel.x, base) }
     } else if (l.tipo === 'par') {
       ctx.font = l.fonte
-      ctx.fillStyle = l.cor
-      ctx.textAlign = 'left'
-      ctx.fillText(l.esq, xe, base)
-      ctx.font = l.fonteDir ?? l.fonte
-      ctx.fillStyle = l.corDir ?? l.cor
-      ctx.textAlign = 'right'
-      ctx.fillText(l.dir, xd, base)
-    } else if (l.tipo === 'tracejado') {
-      ctx.strokeStyle = '#e6d6cf'
+      ctx.textAlign = 'left'; ctx.fillText(l.esq, PAD, base)
+      ctx.textAlign = 'right'; ctx.fillText(l.dir, L - PAD, base)
+    } else if (l.tipo === 'regua') {
       ctx.lineWidth = 1
-      ctx.setLineDash([4, 4])
-      ctx.beginPath()
-      ctx.moveTo(xe, y + l.altura / 2)
-      ctx.lineTo(xd, y + l.altura / 2)
-      ctx.stroke()
-      ctx.setLineDash([])
-      // furinhos laterais, como cupom destacável
-      ctx.fillStyle = fundo
-      for (const cx of [x0, x1]) { ctx.beginPath(); ctx.arc(cx, y + l.altura / 2, 6, 0, Math.PI * 2); ctx.fill() }
-    } else if (l.tipo === 'selo') {
-      ctx.font = f(600, 12.5)
-      const w = ctx.measureText(l.txt).width + 28
-      const sx = L / 2 - w / 2, sy = y + 6, sh = 26
-      ctx.fillStyle = '#fbe3e2'
-      ctx.beginPath()
-      ctx.moveTo(sx + sh / 2, sy)
-      ctx.lineTo(sx + w - sh / 2, sy)
-      ctx.arc(sx + w - sh / 2, sy + sh / 2, sh / 2, -Math.PI / 2, Math.PI / 2)
-      ctx.lineTo(sx + sh / 2, sy + sh)
-      ctx.arc(sx + sh / 2, sy + sh / 2, sh / 2, Math.PI / 2, -Math.PI / 2)
-      ctx.fill()
-      ctx.fillStyle = ROSA
-      ctx.textAlign = 'center'
-      ctx.fillText(l.txt, L / 2, sy + 17.5)
+      ctx.beginPath(); ctx.moveTo(PAD, y + l.altura / 2); ctx.lineTo(L - PAD, y + l.altura / 2); ctx.stroke()
     }
     y += l.altura
   }
