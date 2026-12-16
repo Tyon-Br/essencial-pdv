@@ -11,7 +11,7 @@ import { gerarCupomPng } from '../lib/cupomImagem'
  */
 const celular = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
-export default function CupomImagem({ cupom, compacto = false, whatsapp }: { cupom: DadosCupom; compacto?: boolean; whatsapp?: string }) {
+export default function CupomImagem({ cupom, compacto = false, whatsapp, podeAbrir }: { cupom: DadosCupom; compacto?: boolean; whatsapp?: string; podeAbrir?: () => boolean }) {
   const [blob, setBlob] = useState<Blob | null>(null)
   const [url, setUrl] = useState('')
   const [aviso, setAviso] = useState('')
@@ -43,6 +43,7 @@ export default function CupomImagem({ cupom, compacto = false, whatsapp }: { cup
     document.body.appendChild(a); a.click(); a.remove()
   }
   async function copiarEAbrir() {
+    if (podeAbrir && !podeAbrir()) return
     let copiou = false
     if (podeCopiar && blob) {
       try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copiou = true } catch { /* sem permissão */ }

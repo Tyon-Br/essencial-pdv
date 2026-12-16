@@ -74,6 +74,9 @@ export default function Venda() {
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [concluida, setConcluida] = useState<{ cupom: DadosCupom; telefone: string } | null>(null)
+  const [semNumeroOk, setSemNumeroOk] = useState(false) // escolheu enviar sem número
+  const [pedirNumero, setPedirNumero] = useState(false)
+  const telRef = useRef<HTMLInputElement>(null)
   const [telCupom, setTelCupom] = useState('') // celular para mandar o cupom (pode ser digitado depois da venda)
   const buscaRef = useRef<HTMLInputElement>(null)
   const itensRef = useRef<HTMLDivElement>(null)
@@ -194,7 +197,7 @@ export default function Venda() {
       const r = data as { venda_id: string; numero: number; total: number }
       // Dinheiro: guarda o valor recebido e o troco (se falhar, a venda continua registrada)
       if (recebido !== null) await supabase.rpc('registrar_recebido', { p_venda_id: r.venda_id, p_recebido: recebido })
-      setTelCupom(telefone)
+      setTelCupom(telefone); setSemNumeroOk(false); setPedirNumero(false)
       setConcluida({
         telefone,
         cupom: {
@@ -242,6 +245,13 @@ export default function Venda() {
     const texto = textoCupom(concluida.cupom)
     const telOk = telefoneValido(telCupom)
     const zap = linkWhatsApp(telOk, texto)
+    // Sem número válido: avisa e pede o celular antes de abrir o WhatsApp
+    const podeAbrir = () => {
+      if (telOk || semNumeroOk) return true
+      setPedirNumero(true)
+      setTimeout(() => telRef.current?.focus(), 30)
+      return false
+    }
     return (
       <div className="concluida-fundo" onClick={e => { if (e.target === e.currentTarget) novaVenda() }}>
       <div className="card concluida">
@@ -254,13 +264,20 @@ export default function Venda() {
         )}
         <label className={telOk ? 'tel-cupom ok' : 'tel-cupom'}>
           <span>WhatsApp da cliente</span>
-          <input inputMode="tel" placeholder="(43) 99999-9999" value={telCupom}
-            onChange={(e) => setTelCupom(e.target.value)} autoFocus={!concluida.telefone} />
+          <input ref={telRef} inputMode="tel" placeholder="(43) 99999-9999" value={telCupom}
+            onChange={(e) => { setTelCupom(e.target.value); setPedirNumero(false) }} autoFocus={!concluida.telefone} />
         </label>
-        {!telOk && <p className="mudo pequeno">{telCupom.trim() ? 'Confira o número com DDD.' : 'Digite o celular para abrir direto a conversa dela. Sem número, o WhatsApp pede para escolher o contato.'}</p>}
-        <CupomImagem cupom={concluida.cupom} whatsapp={zap} />
+        {!telOk && pedirNumero && (
+          <div className="aviso-numero">
+            <b>{telCupom.trim() ? 'Confira o número: falta o DDD ou algum dígito.' : 'Antes de enviar, digite o WhatsApp da cliente.'}</b>
+            <span>Assim a conversa dela já abre direto.</span>
+            <button className="link" onClick={() => { setSemNumeroOk(true); setPedirNumero(false) }}>Enviar sem número (escolher o contato no WhatsApp)</button>
+          </div>
+        )}
+        {!telOk && !pedirNumero && !semNumeroOk && <p className="mudo pequeno">{telCupom.trim() ? 'Confira o número com DDD.' : 'Digite o celular para abrir direto a conversa dela.'}</p>}
+        <CupomImagem cupom={concluida.cupom} whatsapp={zap} podeAbrir={podeAbrir} />
         <div className="linha-botoes">
-          <a className="botao" href={zap} target="_blank" rel="noreferrer">
+          <a className="botao" href={zap} target="_blank" rel="noreferrer" onClick={(e) => { if (!podeAbrir()) e.preventDefault() }}>
             Enviar texto no WhatsApp
           </a>
           <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar texto</button>
