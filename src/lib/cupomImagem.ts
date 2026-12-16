@@ -102,8 +102,17 @@ export async function gerarCupomPng(c: DadosCupom): Promise<Blob> {
   const ctx = canvas.getContext('2d')!
   ctx.scale(ESCALA, ESCALA)
 
-  // Fundo rosa do logo
-  ctx.fillStyle = ROSA_LOGO
+  // Fundo rosa: usa a cor do canto do próprio logo, para a imagem dele não "aparecer" como um bloco
+  let fundo = ROSA_LOGO
+  if (logo) {
+    try {
+      const t = document.createElement('canvas').getContext('2d')!
+      t.drawImage(logo, 0, 0)
+      const [r0, g0, b0] = t.getImageData(3, 3, 1, 1).data
+      fundo = `rgb(${r0}, ${g0}, ${b0})`
+    } catch { /* mantém a cor padrão */ }
+  }
+  ctx.fillStyle = fundo
   ctx.fillRect(0, 0, L, A)
 
   // Logo no topo
@@ -175,7 +184,7 @@ export async function gerarCupomPng(c: DadosCupom): Promise<Blob> {
       ctx.stroke()
       ctx.setLineDash([])
       // furinhos laterais, como cupom destacável
-      ctx.fillStyle = ROSA_LOGO
+      ctx.fillStyle = fundo
       for (const cx of [x0, x1]) { ctx.beginPath(); ctx.arc(cx, y + l.altura / 2, 6, 0, Math.PI * 2); ctx.fill() }
     } else if (l.tipo === 'selo') {
       ctx.font = f(600, 12.5)

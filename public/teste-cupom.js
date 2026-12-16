@@ -1,5 +1,5 @@
 // <define:import.meta.env>
-var define_import_meta_env_default = { VITE_SUPABASE_URL: "https://x.supabase.co", VITE_SUPABASE_ANON_KEY: "x" };
+var define_import_meta_env_default = { VITE_SUPABASE_URL: "https://x.supabase.co" };
 
 // src/lib/format.ts
 var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -21170,7 +21170,17 @@ async function gerarCupomPng(c) {
   canvas.height = A * ESCALA;
   const ctx = canvas.getContext("2d");
   ctx.scale(ESCALA, ESCALA);
-  ctx.fillStyle = ROSA_LOGO;
+  let fundo = ROSA_LOGO;
+  if (logo) {
+    try {
+      const t = document.createElement("canvas").getContext("2d");
+      t.drawImage(logo, 0, 0);
+      const [r0, g0, b0] = t.getImageData(3, 3, 1, 1).data;
+      fundo = `rgb(${r0}, ${g0}, ${b0})`;
+    } catch {
+    }
+  }
+  ctx.fillStyle = fundo;
   ctx.fillRect(0, 0, L, A);
   if (logo) {
     ctx.drawImage(logo, MARGEM, MARGEM, L - 2 * MARGEM, altLogo);
@@ -21235,7 +21245,7 @@ async function gerarCupomPng(c) {
       ctx.lineTo(xd, y + l.altura / 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = ROSA_LOGO;
+      ctx.fillStyle = fundo;
       for (const cx of [x0, x1]) {
         ctx.beginPath();
         ctx.arc(cx, y + l.altura / 2, 6, 0, Math.PI * 2);
