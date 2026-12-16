@@ -4,7 +4,7 @@ import { dataHora, dinheiro, erroTexto, hojeSP, lerValor } from '../lib/format'
 import { NOMES_FORMA } from '../lib/cupom'
 
 type Resumo = {
-  data: string; qtd_vendas: number; total: number; por_forma: Record<string, number>
+  data: string; qtd_vendas: number; total: number; total_vendas?: number; qtd_devolucoes?: number; total_reembolsos?: number; por_forma: Record<string, number>
   fechamento: { fechado_em: string; fechado_por: string | null; dinheiro_contado: number | null; observacao: string | null } | null
 }
 
@@ -40,6 +40,13 @@ export default function Caixa() {
       {r && (
         <>
           <p className="destaque">{dinheiro(r.total)} <span className="mudo pequeno">em {r.qtd_vendas} vendas</span></p>
+          {Number(r.qtd_devolucoes ?? 0) > 0 && (
+            <p className="mudo pequeno">
+              Vendas {dinheiro(r.total_vendas ?? 0)} · {r.qtd_devolucoes} {r.qtd_devolucoes === 1 ? 'devolução/troca' : 'devoluções/trocas'}
+              {Number(r.total_reembolsos ?? 0) > 0 ? ` · ${dinheiro(r.total_reembolsos)} devolvido às clientes` : ' sem dinheiro devolvido'}.
+              Os valores abaixo já descontam o que foi devolvido.
+            </p>
+          )}
           <table className="tabela">
             <tbody>
               {Object.keys(NOMES_FORMA).map((k) => (
@@ -59,7 +66,7 @@ export default function Caixa() {
               </label>
               {diferenca !== null && (
                 <p className={Math.abs(diferenca) < 0.01 ? 'ok' : 'perigo'}>
-                  {Math.abs(diferenca) < 0.01 ? 'Bate com as vendas em dinheiro.' : `Diferença de ${dinheiro(diferenca)} em relação às vendas em dinheiro.`}
+                  {Math.abs(diferenca) < 0.01 ? 'Bate com o dinheiro esperado.' : `Diferença de ${dinheiro(diferenca)} em relação ao dinheiro esperado.`}
                 </p>
               )}
               <label>Observação<input value={obs} onChange={(e) => setObs(e.target.value)} /></label>

@@ -8,7 +8,8 @@ type VendaHist = {
   id: string; numero: number; criado_em: string; total: number; status: string
   forma_pagamento: string; parcelas: number; venda_itens: ItemHist[]
 }
-type Cliente = { id: string; nome: string | null; telefone: string; criado_em: string; vendas: VendaHist[] }
+type DevHist = { id: string; numero: number; criado_em: string; tipo: string; valor_credito: number; valor_reembolso: number; valor_troca: number; motivo: string | null; vendas: { numero: number } | null; devolucao_itens: { nome_cupom: string; quantidade: number }[] }
+type Cliente = { id: string; nome: string | null; telefone: string; criado_em: string; vendas: VendaHist[]; devolucoes: DevHist[] }
 
 type Linha = Cliente & { compras: number; gasto: number; ultima: string | null; pecas: number }
 
@@ -28,10 +29,10 @@ export default function Clientes() {
 
   async function carregar() {
     const { data, error } = await supabase.from('clientes')
-      .select('id, nome, telefone, criado_em, vendas(id, numero, criado_em, total, status, forma_pagamento, parcelas, venda_itens(nome_cupom, quantidade, total))')
+      .select('id, nome, telefone, criado_em, vendas!vendas_cliente_id_fkey(id, numero, criado_em, total, status, forma_pagamento, parcelas, venda_itens(nome_cupom, quantidade, total)), devolucoes(id, numero, criado_em, tipo, valor_credito, valor_reembolso, valor_troca, motivo, vendas!devolucoes_venda_id_fkey(numero), devolucao_itens(nome_cupom, quantidade))')
       .order('criado_em', { ascending: false })
     if (error) setMsg(error.message)
-    setClientes((data ?? []) as Cliente[])
+    setClientes((data ?? []) as unknown as Cliente[])
   }
   useEffect(() => { carregar() }, [])
 
@@ -41,8 +42,9 @@ export default function Clientes() {
     return {
       ...c,
       compras: ok.length,
-      gasto: ok.reduce((s, v) => s + Number(v.total), 0),
-      pecas: ok.reduce((s, v) => s + v.venda_itens.reduce((a, i) => a + i.quantidade, 0), 0),
+      gasto: ok.reduce((s, v) => s + Number(v.total), 0) - (c.devolucoes ?? []).reduce((s, d) => s + Number(d.valor_reembolso), 0),
+      pecas: ok.reduce((s, v) => s + v.venda_itens.reduce((a, i) => a + i.quantidade, 0), 0)
+        - (c.devolucoes ?? []).reduce((s, d) => s + d.devolucao_itens.reduce((a, i) => a + i.quantidade, 0), 0),
       ultima,
     }
   }), [clientes])
@@ -120,7 +122,11 @@ export default function Clientes() {
 function PainelCliente({ cliente, onFechar, onSalvo }: { cliente: Linha; onFechar: () => void; onSalvo: () => void }) {
   const [nome, setNome] = useState(cliente.nome ?? '')
   const [msg, setMsg] = useState('')
-  const vendas = [...(cliente.vendas ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em))
+  type Evento = { tipo: 'venda'; v: VendaHist; quando: string } | { tipo: 'dev'; d: DevHist; quando: string }
+  const eventos: Evento[] = [
+    ...(cliente.vendas ?? []).map((v) => ({ tipo: 'venda' as const, v, quando: v.criado_em })),
+    ...(cliente.devolucoes ?? []).map((d) => ({ tipo: 'dev' as const, d, quando: d.criado_em })),
+  ].sort((a, b) => b.quando.localeCompare(a.quando))
 
   async function salvarNome() {
     setMsg('')
@@ -145,18 +151,28 @@ function PainelCliente({ cliente, onFechar, onSalvo }: { cliente: Linha; onFecha
       </p>
 
       <h4>Histórico de compras</h4>
-      {!vendas.length && <p className="mudo pequeno">Nenhuma compra ainda.</p>}
+      {!eventos.length && <p className="mudo pequeno">Nenhuma compra ainda.</p>}
       <ul className="historico-cliente">
-        {vendas.map((v) => (
-          <li key={v.id} className={v.status === 'cancelada' ? 'cancelada' : ''}>
+        {eventos.map((e) => e.tipo === 'venda' ? (
+          <li key={e.v.id} className={e.v.status === 'cancelada' ? 'cancelada' : ''}>
             <div className="hc-topo">
-              <span>Nº {v.numero} · {dataHora(v.criado_em)}</span>
-              <strong>{v.status === 'cancelada' ? 'cancelada' : dinheiro(v.total)}</strong>
+              <span>Nº {e.v.numero} · {dataHora(e.v.criado_em)}</span>
+              <strong>{e.v.status === 'cancelada' ? 'cancelada' : dinheiro(e.v.total)}</strong>
             </div>
             <div className="mudo pequeno">
-              {v.venda_itens.map((i) => `${i.quantidade}x ${i.nome_cupom}`).join(' · ')}
+              {e.v.venda_itens.map((i) => `${i.quantidade}x ${i.nome_cupom}`).join(' · ')}
             </div>
-            <div className="mudo pequeno">{NOMES_FORMA[v.forma_pagamento] ?? v.forma_pagamento}{v.forma_pagamento === 'credito_parcelado' ? ` ${v.parcelas}x` : ''}</div>
+            <div className="mudo pequeno">{NOMES_FORMA[e.v.forma_pagamento] ?? e.v.forma_pagamento}{e.v.forma_pagamento === 'credito_parcelado' ? ` ${e.v.parcelas}x` : ''}</div>
+          </li>
+        ) : (
+          <li key={e.d.id} className="devolvida">
+            <div className="hc-topo">
+              <span>{e.d.tipo === 'troca' ? 'Troca' : 'Devolução'} nº {e.d.numero}{e.d.vendas ? ` da venda ${e.d.vendas.numero}` : ''} · {dataHora(e.d.criado_em)}</span>
+              <strong>{Number(e.d.valor_reembolso) > 0 ? `−${dinheiro(e.d.valor_reembolso)}` : 'troca'}</strong>
+            </div>
+            <div className="mudo pequeno">
+              {e.d.devolucao_itens.map((i) => `${i.quantidade}x ${i.nome_cupom}`).join(' · ')}{e.d.motivo ? ` · ${e.d.motivo}` : ''}
+            </div>
           </li>
         ))}
       </ul>

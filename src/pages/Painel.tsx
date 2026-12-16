@@ -5,6 +5,7 @@ import { dataHora, dinheiro, hojeSP, inicioMesSP, num } from '../lib/format'
 type P = {
   qtd_vendas: number; qtd_itens: number; faturamento: number; custo: number; lucro_bruto: number
   taxas: number; imposto: number; lucro_liquido: number; ticket_medio: number
+  devolucoes?: { qtd: number; reembolsado: number; trocado: number }
   por_forma: { forma: string; qtd: number; total: number }[]
   mais_vendidos: { codigo: string; nome: string; qtd: number; total: number }[]
   parados: { codigo: string; nome: string; estoque: number; custo_parado: number; ultima_venda: string | null }[]
@@ -58,12 +59,19 @@ export default function Painel() {
             <section className="card">
               <h3>Como o lucro foi calculado</h3>
               <table className="tabela"><tbody>
-                <tr><td>Vendido</td><td className="dir">{dinheiro(p.faturamento)}</td></tr>
+                <tr><td>Vendido{p.devolucoes && p.devolucoes.reembolsado > 0 ? ' (já sem o dinheiro devolvido)' : ''}</td><td className="dir">{dinheiro(p.faturamento)}</td></tr>
                 <tr><td>Custo dos produtos</td><td className="dir">−{dinheiro(p.custo)}</td></tr>
                 <tr><td>Taxas da maquininha (estimadas)</td><td className="dir">−{dinheiro(p.taxas)}</td></tr>
                 <tr><td>Imposto (estimado)</td><td className="dir">−{dinheiro(p.imposto)}</td></tr>
                 <tr><th>Lucro antes do aluguel e da funcionária</th><th className="dir">{dinheiro(p.lucro_liquido)}</th></tr>
               </tbody></table>
+              {p.devolucoes && p.devolucoes.qtd > 0 && (
+                <p className="mudo pequeno">
+                  {p.devolucoes.qtd} {p.devolucoes.qtd === 1 ? 'devolução ou troca' : 'devoluções ou trocas'} no período
+                  · {dinheiro(p.devolucoes.reembolsado)} devolvido às clientes · {dinheiro(p.devolucoes.trocado)} usado em trocas.
+                  Item com defeito que não voltou ao estoque conta como perda.
+                </p>
+              )}
               <h3>Por forma de pagamento</h3>
               <table className="tabela"><tbody>
                 {p.por_forma.map((f) => <tr key={f.forma}><td>{f.forma}</td><td>{f.qtd}</td><td className="dir">{dinheiro(f.total)}</td></tr>)}
