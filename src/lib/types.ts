@@ -32,6 +32,8 @@ export type Venda = {
   status: 'concluida' | 'cancelada'
   observacao: string | null
   clientes: { nome: string | null; telefone: string } | null
+  valor_recebido?: number | null
+  troco?: number | null
   venda_itens: { id: string; produto_id: string; nome_cupom: string; quantidade: number; preco_unit: number; total: number; produtos?: { codigo: string } | null }[]
   devolucoes?: DevolucaoResumo[]
 }

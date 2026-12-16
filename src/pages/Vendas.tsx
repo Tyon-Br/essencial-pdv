@@ -77,7 +77,7 @@ export default function Vendas() {
           <thead><tr><th>Nº</th><th>Hora</th><th>Cliente</th><th>Pagamento</th><th className="dir">Total</th></tr></thead>
           <tbody>
             {vendas.map((v) => {
-              const texto = textoCupom({ ...v, cliente_nome: v.clientes?.nome, itens: itensCupom(v) })
+              const texto = textoCupom({ ...v, cliente_nome: v.clientes?.nome, recebido: v.valor_recebido, troco: v.troco, itens: itensCupom(v) })
               const devs = [...(v.devolucoes ?? [])].sort((a, b) => a.numero - b.numero)
               return [
                 <tr key={v.id} onClick={() => setAberta(aberta === v.id ? null : v.id)} className={v.status === 'cancelada' ? 'cancelada' : ''}>
@@ -95,7 +95,7 @@ export default function Vendas() {
                     <td colSpan={5}>
                       <div className="detalhe-cupom">
                         {v.status === 'concluida' && (
-                          <CupomImagem compacto cupom={{ ...v, cliente_nome: v.clientes?.nome, itens: itensCupom(v) }} whatsapp={linkWhatsApp(v.clientes?.telefone ?? null, texto)} />
+                          <CupomImagem compacto cupom={{ ...v, cliente_nome: v.clientes?.nome, recebido: v.valor_recebido, troco: v.troco, itens: itensCupom(v) }} whatsapp={linkWhatsApp(v.clientes?.telefone ?? null, texto)} />
                         )}
                         <pre className="cupom">{texto}</pre>
                       </div>

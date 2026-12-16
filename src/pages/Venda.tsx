@@ -151,7 +151,9 @@ export default function Venda() {
         p_cliente_nome: nomeCliente || null,
       })
       if (error) throw error
-      const r = data as { numero: number; total: number }
+      const r = data as { venda_id: string; numero: number; total: number }
+      // Dinheiro: guarda o valor recebido e o troco (se falhar, a venda continua registrada)
+      if (recebido !== null) await supabase.rpc('registrar_recebido', { p_venda_id: r.venda_id, p_recebido: recebido })
       setConcluida({
         telefone,
         cupom: {
