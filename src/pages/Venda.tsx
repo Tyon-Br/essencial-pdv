@@ -29,6 +29,29 @@ const FILTROS: Filtro[] = [
   { id: 'kit', nome: 'Kits', testa: (p) => primeiraPalavra(p) === 'kit' },
 ]
 
+/** Quantidade do item: dá para digitar (5 + Enter) ou usar as setas do teclado. */
+function CampoQtd({ id, valor, onMudar, onEnter }: { id: string; valor: number; onMudar: (n: number) => void; onEnter: () => void }) {
+  const [txt, setTxt] = useState(String(valor))
+  const ref = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (document.activeElement !== ref.current) setTxt(String(valor)) }, [valor])
+  return (
+    <input ref={ref} data-qtd={id} className="qtd-campo" inputMode="numeric" aria-label="Quantidade" value={txt}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => {
+        const v = e.target.value.replace(/\D/g, '').slice(0, 4)
+        setTxt(v)
+        const n = parseInt(v, 10)
+        if (n > 0) onMudar(n)
+      }}
+      onBlur={() => setTxt(String(valor))}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') { e.preventDefault(); onEnter() }
+        if (e.key === 'ArrowUp') { e.preventDefault(); onMudar(valor + 1); setTxt(String(valor + 1)) }
+        if (e.key === 'ArrowDown' && valor > 1) { e.preventDefault(); onMudar(valor - 1); setTxt(String(valor - 1)) }
+      }} />
+  )
+}
+
 function estoqueBaixo(p: Produto) {
   return p.estoque > 0 && p.estoque <= Math.max(Number(p.estoque_minimo) || 0, 2)
 }
@@ -52,6 +75,9 @@ export default function Venda() {
   const [salvando, setSalvando] = useState(false)
   const [concluida, setConcluida] = useState<{ cupom: DadosCupom; telefone: string } | null>(null)
   const buscaRef = useRef<HTMLInputElement>(null)
+  const itensRef = useRef<HTMLDivElement>(null)
+  // Último produto adicionado: a lista rola até ele, pisca e (no clique) o cursor vai para a quantidade
+  const [foco, setFoco] = useState<{ id: string; alvo: 'qtd' | 'busca'; vez: number } | null>(null)
 
   async function carregar() {
     const [p, f] = await Promise.all([
@@ -90,15 +116,25 @@ export default function Venda() {
 
   const noCarrinho = useMemo(() => new Map(carrinho.map((x) => [x.produto.id, x.quantidade])), [carrinho])
 
-  function adicionar(p: Produto) {
+  function adicionar(p: Produto, alvo: 'qtd' | 'busca' = 'qtd') {
     setCarrinho((c) => {
       const i = c.findIndex((x) => x.produto.id === p.id)
       if (i >= 0) return c.map((x, j) => (j === i ? { ...x, quantidade: x.quantidade + 1 } : x))
       return [...c, { produto: p, quantidade: 1, preco_unit: Number(p.preco) }]
     })
     setBusca('')
-    buscaRef.current?.focus()
+    setFoco((f) => ({ id: p.id, alvo, vez: (f?.vez ?? 0) + 1 }))
+    if (alvo === 'busca') buscaRef.current?.focus()
   }
+
+  useEffect(() => {
+    if (!foco) return
+    const linha = itensRef.current?.querySelector<HTMLElement>(`[data-item="${foco.id}"]`)
+    if (!linha) return
+    linha.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    linha.animate?.([{ backgroundColor: 'rgba(214, 133, 154, .28)' }, { backgroundColor: 'rgba(214, 133, 154, 0)' }], { duration: 1100, easing: 'ease-out' })
+    if (foco.alvo === 'qtd') linha.querySelector<HTMLInputElement>('[data-qtd]')?.focus()
+  }, [foco])
 
   function aoTeclar(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Escape') { setBusca(''); return }
@@ -108,8 +144,8 @@ export default function Venda() {
     if (!t) return
     // o leitor de código de barras digita o código e aperta Enter
     const exato = produtos.find((p) => p.codigo.toLowerCase() === t || (p.codigo_barras ?? '').toLowerCase() === t)
-    if (exato) return adicionar(exato)
-    if (lista.length === 1) adicionar(lista[0])
+    if (exato) return adicionar(exato, 'busca')
+    if (lista.length === 1) adicionar(lista[0], 'busca')
   }
 
   function mudarQtd(id: string, delta: number) {
@@ -118,6 +154,9 @@ export default function Venda() {
       const q = x.quantidade + delta
       return q <= 0 ? [] : [{ ...x, quantidade: q }]
     }))
+  }
+  function definirQtd(id: string, n: number) {
+    setCarrinho((c) => c.map((x) => (x.produto.id === id ? { ...x, quantidade: n } : x)))
   }
   function mudarPreco(id: string, txt: string) {
     setCarrinho((c) => c.map((x) => (x.produto.id === id ? { ...x, preco_unit: lerValor(txt) } : x)))
@@ -292,7 +331,7 @@ export default function Venda() {
           {carrinho.length > 0 && <button className="link" onClick={() => setCarrinho([])}>Limpar</button>}
         </div>
 
-        <div className="itens">
+        <div className="itens" ref={itensRef}>
           {!carrinho.length && (
             <div className="carrinho-vazio">
               <div>
@@ -302,23 +341,21 @@ export default function Venda() {
             </div>
           )}
           {carrinho.map((x) => (
-            <div className="item" key={x.produto.id}>
-              <div>
+            <div className="item" key={x.produto.id} data-item={x.produto.id}>
+              <div className="info">
                 <div className="nome">{x.produto.nome_cupom}</div>
                 <div className="sub">{x.produto.codigo}{variacoes.get(x.produto.id) ? ` · ${variacoes.get(x.produto.id)}` : ''}</div>
               </div>
-              <div className="total-item">{dinheiro(x.preco_unit * x.quantidade)}</div>
-              <div className="controles">
-                <div className="qtd">
-                  <button onClick={() => mudarQtd(x.produto.id, -1)} aria-label="Menos">−</button>
-                  <span>{x.quantidade}</span>
-                  <button onClick={() => mudarQtd(x.produto.id, 1)} aria-label="Mais">+</button>
-                </div>
-                <label className="preco-item">un
-                  <input inputMode="decimal" defaultValue={x.preco_unit.toFixed(2).replace('.', ',')}
-                    onBlur={(e) => mudarPreco(x.produto.id, e.target.value)} />
-                </label>
+              <div className="qtd">
+                <button onClick={() => mudarQtd(x.produto.id, -1)} aria-label="Menos">−</button>
+                <CampoQtd id={x.produto.id} valor={x.quantidade} onMudar={(n) => definirQtd(x.produto.id, n)} onEnter={() => buscaRef.current?.focus()} />
+                <button onClick={() => mudarQtd(x.produto.id, 1)} aria-label="Mais">+</button>
               </div>
+              <label className="preco-item" title="Preço unitário">
+                <input inputMode="decimal" defaultValue={x.preco_unit.toFixed(2).replace('.', ',')}
+                  onBlur={(e) => mudarPreco(x.produto.id, e.target.value)} />
+              </label>
+              <div className="total-item">{dinheiro(x.preco_unit * x.quantidade)}</div>
               {x.quantidade > x.produto.estoque && <div className="aviso-estoque">No sistema há {x.produto.estoque} em estoque.</div>}
             </div>
           ))}
@@ -326,8 +363,8 @@ export default function Venda() {
 
         <div className="fechar">
           <div className="totais">
-            <div><span className="mudo">Subtotal</span><b>{dinheiro(subtotal)}</b></div>
-            <div>
+            <div className="sub-desc">
+              <span className="mudo">Subtotal <b>{dinheiro(subtotal)}</b></span>
               <span className="mudo">Desconto{desconto > 0 && descontoModo === 'pct' ? ` (${dinheiro(desconto)})` : ''}</span>
               <span className="desconto">
                 <span className="alterna">
@@ -357,12 +394,12 @@ export default function Venda() {
 
           {forma === 'dinheiro' && (
             <div className="recebido">
-              <label>Valor recebido
-                <input inputMode="decimal" placeholder={dinheiro(total)} value={recebidoTxt} onChange={(e) => setRecebidoTxt(e.target.value)} />
-              </label>
-              <div className="notas">
+              <div className="linha-recebido">
+                <input inputMode="decimal" aria-label="Valor recebido" placeholder="Recebido R$" value={recebidoTxt} onChange={(e) => setRecebidoTxt(e.target.value)} />
+                <div className="notas">
                 <button onClick={() => setRecebidoTxt(String(total.toFixed(2)).replace('.', ','))}>Exato</button>
-                {notas.map((n) => <button key={n} onClick={() => setRecebidoTxt(String(n))}>{dinheiro(n)}</button>)}
+                  {notas.map((n) => <button key={n} onClick={() => setRecebidoTxt(String(n))}>{n}</button>)}
+                </div>
               </div>
               {troco !== null && (
                 <div className={faltaDinheiro ? 'troco falta' : 'troco'}>
