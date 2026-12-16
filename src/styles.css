@@ -121,7 +121,7 @@ label.check input { width: auto; }
 .tela-login .primario { margin-top: .6rem; padding: .85em; }
 
 /* Estrutura do app: tela cheia, conteúdo rola por dentro */
-.app { height: 100%; display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: clip; }
 .topo { display: flex; align-items: center; gap: 1.2rem; padding: .7rem 1.2rem; background: rgba(255, 255, 255, .82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borda); z-index: 5; }
 .topo nav { display: flex; gap: .25rem; flex: 1; overflow-x: auto; background: var(--suave); padding: .25rem; border-radius: 14px; width: fit-content; max-width: max-content; }
 .topo nav a { padding: .5em 1em; border-radius: 11px; text-decoration: none; color: var(--mudo); white-space: nowrap; font-weight: 500; font-size: .92rem; transition: all .18s ease; }
@@ -135,7 +135,7 @@ main { overflow: auto; padding: 1.2rem; }
 main > * { max-width: 1440px; margin-left: auto; margin-right: auto; }
 
 /* Venda: caixa em tela fixa */
-main.modo-venda { overflow: hidden; padding: 1rem 1.2rem 1.2rem; }
+main.modo-venda { overflow: clip; padding: 1rem 1.2rem 1.2rem; }
 .venda { height: 100%; display: grid; grid-template-columns: minmax(0, 65fr) minmax(330px, 35fr); gap: 1.1rem; }
 .catalogo { display: flex; flex-direction: column; min-height: 0; padding: 1.1rem 1.1rem 0; }
 .busca-wrap { position: relative; }
@@ -147,13 +147,16 @@ main.modo-venda { overflow: hidden; padding: 1rem 1.2rem 1.2rem; }
 .pilulas button.ativa { background: var(--blush); color: var(--rose-escuro); border-color: var(--blush-forte); font-weight: 600; }
 .pilulas .sep { width: 1px; background: var(--borda); margin: .2rem .2rem; }
 .contagem { font-size: .78rem; color: var(--mudo); margin: .3rem 0 .6rem; }
-.grade-produtos { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: .75rem; align-content: start; padding: .2rem .2rem 1.1rem; margin: 0 -.2rem; }
+.rolagem { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -.35rem; padding: .25rem .35rem 1.1rem; overscroll-behavior: contain; }
+.grade-produtos { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); grid-auto-rows: max-content; gap: .75rem; align-items: start; }
 .produto {
   display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: .5rem; padding: .7rem; border-radius: 16px;
-  border: 1px solid var(--borda); background: var(--superficie); position: relative; min-height: 0;
+  border: 1px solid var(--borda); background: var(--superficie); position: relative; height: auto;
 }
+.produto > * { flex: none; }
+.produto .rodape { flex: none; }
 .produto:hover:not(:disabled) { border-color: var(--blush-forte); box-shadow: var(--sombra-alta); transform: translateY(-2px); background: var(--superficie); }
-.produto .miniatura { height: 74px; border-radius: 12px; display: grid; place-items: center; font-family: 'Great Vibes', cursive; font-size: 2.1rem; color: var(--ouro); }
+.produto .miniatura { height: 74px; min-height: 74px; border-radius: 12px; display: grid; place-items: center; font-family: 'Great Vibes', cursive; font-size: 2.1rem; color: var(--ouro); }
 .produto.bij .miniatura { background: linear-gradient(145deg, #fde7e6, #f7cfce); }
 .produto.maq .miniatura { background: linear-gradient(145deg, #f7efe4, #ecdcc4); }
 .produto .tipo { font-size: .65rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mudo); font-weight: 600; }
@@ -243,7 +246,8 @@ main.modo-venda { overflow: hidden; padding: 1rem 1.2rem 1.2rem; }
   main, main.modo-venda { overflow: visible; padding: .7rem; }
   .venda { height: auto; grid-template-columns: 1fr; }
   .catalogo { padding-bottom: 1rem; }
-  .grade-produtos { max-height: 60vh; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .rolagem { max-height: 65vh; }
+  .grade-produtos { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .itens { max-height: none; }
   .estoque.com-painel { grid-template-columns: 1fr; }
   .painel-lado { position: static; max-height: none; }

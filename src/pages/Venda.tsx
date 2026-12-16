@@ -207,6 +207,7 @@ export default function Venda() {
           ))}
         </div>
         <div className="contagem">{lista.length} {lista.length === 1 ? 'produto' : 'produtos'}</div>
+        <div className="rolagem">
         <div className="grade-produtos">
           {lista.map((p) => {
             const q = noCarrinho.get(p.id)
@@ -228,6 +229,7 @@ export default function Venda() {
             )
           })}
           {!lista.length && <div className="vazio">Nada encontrado.</div>}
+        </div>
         </div>
       </section>
 
