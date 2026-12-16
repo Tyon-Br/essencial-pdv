@@ -372,3 +372,6 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
 
 .aviso-cupom { margin: .6rem auto 0; max-width: 360px; font-size: .85rem; color: var(--mudo); }
 .aviso-cupom.ok { color: var(--ok); background: #e8f1ea; border-radius: 10px; padding: .55em .8em; font-weight: 600; }
+.tel-cupom { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: .5rem auto .2rem; max-width: 360px; font-size: .85rem; color: var(--mudo); }
+.tel-cupom input { flex: 1; max-width: 13em; }
+.tel-cupom.ok input { border-color: var(--ok); }

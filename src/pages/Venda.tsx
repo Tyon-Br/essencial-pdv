@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { FormaPagamento, ItemCarrinho, Produto } from '../lib/types'
 import { dinheiro, erroTexto, lerValor, semAcento } from '../lib/format'
-import { linkWhatsApp, textoCupom, type DadosCupom } from '../lib/cupom'
+import { linkWhatsApp, telefoneValido, textoCupom, type DadosCupom } from '../lib/cupom'
 import { calcularVariacoes } from '../lib/variacao'
 import CupomImagem from '../components/CupomImagem'
 
@@ -74,6 +74,7 @@ export default function Venda() {
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [concluida, setConcluida] = useState<{ cupom: DadosCupom; telefone: string } | null>(null)
+  const [telCupom, setTelCupom] = useState('') // celular para mandar o cupom (pode ser digitado depois da venda)
   const buscaRef = useRef<HTMLInputElement>(null)
   const itensRef = useRef<HTMLDivElement>(null)
   // Último produto adicionado: a lista rola até ele, pisca e (no clique) o cursor vai para a quantidade
@@ -193,6 +194,7 @@ export default function Venda() {
       const r = data as { venda_id: string; numero: number; total: number }
       // Dinheiro: guarda o valor recebido e o troco (se falhar, a venda continua registrada)
       if (recebido !== null) await supabase.rpc('registrar_recebido', { p_venda_id: r.venda_id, p_recebido: recebido })
+      setTelCupom(telefone)
       setConcluida({
         telefone,
         cupom: {
@@ -238,6 +240,8 @@ export default function Venda() {
 
   if (concluida) {
     const texto = textoCupom(concluida.cupom)
+    const telOk = telefoneValido(telCupom)
+    const zap = linkWhatsApp(telOk, texto)
     return (
       <div className="concluida-fundo" onClick={e => { if (e.target === e.currentTarget) novaVenda() }}>
       <div className="card concluida">
@@ -248,15 +252,20 @@ export default function Venda() {
         {concluida.cupom.recebido != null && (
           <p className="troco-final">Recebido {dinheiro(concluida.cupom.recebido)} · <b>Troco {dinheiro(concluida.cupom.troco ?? 0)}</b></p>
         )}
-        <CupomImagem cupom={concluida.cupom} whatsapp={linkWhatsApp(concluida.telefone || null, texto)} />
+        <label className={telOk ? 'tel-cupom ok' : 'tel-cupom'}>
+          <span>WhatsApp da cliente</span>
+          <input inputMode="tel" placeholder="(43) 99999-9999" value={telCupom}
+            onChange={(e) => setTelCupom(e.target.value)} autoFocus={!concluida.telefone} />
+        </label>
+        {!telOk && <p className="mudo pequeno">{telCupom.trim() ? 'Confira o número com DDD.' : 'Digite o celular para abrir direto a conversa dela. Sem número, o WhatsApp pede para escolher o contato.'}</p>}
+        <CupomImagem cupom={concluida.cupom} whatsapp={zap} />
         <div className="linha-botoes">
-          <a className="botao" href={linkWhatsApp(concluida.telefone || null, texto)} target="_blank" rel="noreferrer">
+          <a className="botao" href={zap} target="_blank" rel="noreferrer">
             Enviar texto no WhatsApp
           </a>
           <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar texto</button>
         </div>
         <details className="ver-texto"><summary>Ver o cupom em texto</summary><pre className="cupom">{texto}</pre></details>
-        {!concluida.telefone && <p className="mudo pequeno">Sem telefone: o WhatsApp vai pedir para você escolher o contato.</p>}
         <div className="concluida-acoes">
           <button className="primario nova-venda" onClick={novaVenda}>Nova venda <kbd>F9</kbd></button>
         </div>

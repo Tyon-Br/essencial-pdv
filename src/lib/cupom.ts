@@ -62,6 +62,12 @@ export function normalizaTelefone(tel: string): string | null {
   return d
 }
 
+/** Celular com DDD válido (55 + DDD + número), ou null. */
+export function telefoneValido(tel: string | null | undefined): string | null {
+  const t = tel ? normalizaTelefone(tel) : null
+  return t && /^55\d{10,11}$/.test(t) ? t : null
+}
+
 export function linkWhatsApp(telefone: string | null, texto: string): string {
   const t = telefone ? normalizaTelefone(telefone) : null
   return `https://wa.me/${t ?? ''}?text=${encodeURIComponent(texto)}`
