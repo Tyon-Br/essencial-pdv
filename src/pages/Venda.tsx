@@ -192,7 +192,7 @@ export default function Venda() {
         <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
         <div className="mudo">Venda nº {concluida.cupom.numero} registrada</div>
         <p className="destaque">{dinheiro(concluida.cupom.total)}</p>
-        <CupomImagem cupom={concluida.cupom} />
+        <CupomImagem cupom={concluida.cupom} whatsapp={linkWhatsApp(concluida.telefone || null, texto)} />
         <div className="linha-botoes">
           <a className="botao" href={linkWhatsApp(concluida.telefone || null, texto)} target="_blank" rel="noreferrer">
             Enviar texto no WhatsApp

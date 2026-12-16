@@ -5,9 +5,12 @@ import { gerarCupomPng } from '../lib/cupomImagem'
 /**
  * Mostra o cupom da venda em imagem e oferece enviar, copiar ou baixar.
  * No celular, "Enviar imagem" abre o compartilhar do aparelho (WhatsApp, etc.).
- * No computador, "Copiar imagem" deixa colar direto no WhatsApp Web com Ctrl+V.
+ * No computador, "Baixar e abrir WhatsApp" salva o PNG e abre a conversa com o texto,
+ * para anexar a imagem (ou colar com Ctrl+V depois de "Copiar imagem").
  */
-export default function CupomImagem({ cupom, compacto = false }: { cupom: DadosCupom; compacto?: boolean }) {
+const celular = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+
+export default function CupomImagem({ cupom, compacto = false, whatsapp }: { cupom: DadosCupom; compacto?: boolean; whatsapp?: string }) {
   const [blob, setBlob] = useState<Blob | null>(null)
   const [url, setUrl] = useState('')
   const [aviso, setAviso] = useState('')
@@ -32,6 +35,17 @@ export default function CupomImagem({ cupom, compacto = false }: { cupom: DadosC
     if (!arquivo) return
     try { await navigator.share({ files: [arquivo], title: `Cupom nº ${cupom.numero}` }) } catch { /* cancelou */ }
   }
+  function baixar() {
+    if (!url) return
+    const a = document.createElement('a')
+    a.href = url; a.download = nomeArquivo
+    document.body.appendChild(a); a.click(); a.remove()
+  }
+  function baixarEAbrir() {
+    baixar()
+    if (whatsapp) window.open(whatsapp, '_blank', 'noreferrer')
+    setAviso(`Imagem salva em Downloads (${nomeArquivo}). Na conversa do WhatsApp, clique no clipe e anexe.`)
+  }
   async function copiar() {
     if (!blob) return
     try {
@@ -46,9 +60,11 @@ export default function CupomImagem({ cupom, compacto = false }: { cupom: DadosC
     <div className={compacto ? 'cupom-img compacto' : 'cupom-img'}>
       {url ? <img src={url} alt={`Cupom da venda nº ${cupom.numero}`} /> : <div className="cupom-carregando">Gerando cupom…</div>}
       <div className="linha-botoes">
-        {podeCompartilhar && <button className="primario" onClick={compartilhar}>Enviar imagem</button>}
+        {celular && podeCompartilhar && <button className="primario" onClick={compartilhar}>Enviar imagem</button>}
+        {url && whatsapp && <button className={celular && podeCompartilhar ? '' : 'primario'} onClick={baixarEAbrir}>Baixar e abrir WhatsApp</button>}
+        {url && !whatsapp && <button onClick={baixar}>Baixar imagem</button>}
         {podeCopiar && <button onClick={copiar}>Copiar imagem</button>}
-        {url && <a className="botao" href={url} download={nomeArquivo}>Baixar imagem</a>}
+        {!celular && podeCompartilhar && <button onClick={compartilhar}>Compartilhar</button>}
       </div>
       {aviso && <p className="mudo pequeno">{aviso}</p>}
     </div>

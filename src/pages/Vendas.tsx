@@ -95,7 +95,7 @@ export default function Vendas() {
                     <td colSpan={5}>
                       <div className="detalhe-cupom">
                         {v.status === 'concluida' && (
-                          <CupomImagem compacto cupom={{ ...v, cliente_nome: v.clientes?.nome, itens: v.venda_itens }} />
+                          <CupomImagem compacto cupom={{ ...v, cliente_nome: v.clientes?.nome, itens: itensCupom(v) }} whatsapp={linkWhatsApp(v.clientes?.telefone ?? null, texto)} />
                         )}
                         <pre className="cupom">{texto}</pre>
                       </div>
