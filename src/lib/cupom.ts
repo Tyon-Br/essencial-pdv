@@ -50,7 +50,6 @@ export function textoCupom(c: DadosCupom): string {
   }
   linhas.push('')
   linhas.push('Obrigada pela preferência!')
-  linhas.push('_Este cupom não é documento fiscal._')
   return linhas.join('\n')
 }
 
@@ -115,6 +114,5 @@ export function textoDevolucao(d: DadosDevolucao): string {
   }
   l.push('')
   l.push('Obrigada pela preferência!')
-  l.push('_Este comprovante não é documento fiscal._')
   return l.join('\n')
 }
