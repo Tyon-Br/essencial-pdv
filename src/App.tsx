@@ -7,6 +7,7 @@ import Estoque from './pages/Estoque'
 import Vendas from './pages/Vendas'
 import Caixa from './pages/Caixa'
 import Painel from './pages/Painel'
+import Logo from './components/Logo'
 
 const ABAS = [
   { id: 'venda', nome: 'Vender' },
@@ -47,14 +48,15 @@ export default function App() {
     supabase.rpc('is_membro').then(({ data }) => setMembro(Boolean(data)))
   }, [session])
 
-  if (carregando) return <div className="centro">Carregando…</div>
+  if (carregando) return <div className="tela-login"><Logo tamanho="grande" /></div>
   if (!session) return <Login />
-  if (membro === null) return <div className="centro">Conferindo acesso…</div>
+  if (membro === null) return <div className="tela-login"><Logo tamanho="grande" /></div>
   if (!membro)
     return (
-      <div className="centro">
+      <div className="tela-login">
         <div className="card estreito">
-          <h2>Sem acesso</h2>
+          <Logo />
+          <h2 style={{ marginTop: '1rem' }}>Sem acesso</h2>
           <p>O e-mail <b>{session.user.email}</b> entrou, mas ainda não está liberado no PDV.</p>
           <p className="mudo">Peça ao dono da loja para incluir este e-mail na lista de membros.</p>
           <button onClick={() => supabase.auth.signOut()}>Sair</button>
@@ -62,18 +64,23 @@ export default function App() {
       </div>
     )
 
+  const email = session.user.email ?? ''
   return (
     <div className="app">
       <header className="topo">
-        <div className="marca">Essencial <span>PDV</span></div>
+        <Logo />
         <nav>
           {ABAS.map((a) => (
             <a key={a.id} href={`#${a.id}`} className={aba === a.id ? 'ativa' : ''}>{a.nome}</a>
           ))}
         </nav>
-        <button className="link" onClick={() => supabase.auth.signOut()} title={session.user.email ?? ''}>Sair</button>
+        <div className="usuario">
+          {aba === 'venda' && <span className="atalhos"><kbd>F2</kbd> buscar · <kbd>F9</kbd> finalizar</span>}
+          <span className="avatar" title={email}>{email.charAt(0).toUpperCase()}</span>
+          <button className="link" onClick={() => supabase.auth.signOut()}>Sair</button>
+        </div>
       </header>
-      <main>
+      <main className={aba === 'venda' ? 'modo-venda' : ''}>
         {aba === 'venda' && <Venda />}
         {aba === 'estoque' && <Estoque />}
         {aba === 'vendas' && <Vendas />}

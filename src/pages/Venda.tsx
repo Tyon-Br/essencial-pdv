@@ -4,14 +4,37 @@ import type { FormaPagamento, ItemCarrinho, Produto } from '../lib/types'
 import { dinheiro, erroTexto, lerValor, semAcento } from '../lib/format'
 import { linkWhatsApp, textoCupom, type DadosCupom } from '../lib/cupom'
 
+type Filtro = { id: string; nome: string; testa: (p: Produto) => boolean }
+
+const primeiraPalavra = (p: Produto) => semAcento((p.nome_cupom || p.nome).split(/\s+/)[0] ?? '')
+const ehBij = (p: Produto) => semAcento(p.categoria ?? '').startsWith('bijuteria')
+const ehMaq = (p: Produto) => semAcento(p.categoria ?? '').startsWith('maquiagem')
+
+const FILTROS: Filtro[] = [
+  { id: 'todos', nome: 'Todos', testa: () => true },
+  { id: 'bij', nome: 'Bijuterias', testa: ehBij },
+  { id: 'maq', nome: 'Maquiagem', testa: ehMaq },
+  { id: 'brinco', nome: 'Brincos', testa: (p) => ['brinco', 'trio'].includes(primeiraPalavra(p)) },
+  { id: 'colar', nome: 'Colares', testa: (p) => primeiraPalavra(p) === 'colar' },
+  { id: 'pulseira', nome: 'Pulseiras', testa: (p) => ['pulseira', 'bracelete', 'tornozeleira'].includes(primeiraPalavra(p)) },
+  { id: 'kit', nome: 'Kits', testa: (p) => primeiraPalavra(p) === 'kit' },
+]
+
+function estoqueBaixo(p: Produto) {
+  return p.estoque > 0 && p.estoque <= Math.max(Number(p.estoque_minimo) || 0, 2)
+}
+
 export default function Venda() {
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [formas, setFormas] = useState<FormaPagamento[]>([])
   const [busca, setBusca] = useState('')
+  const [filtro, setFiltro] = useState('todos')
   const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([])
   const [forma, setForma] = useState('pix')
   const [parcelas, setParcelas] = useState(2)
   const [descontoTxt, setDescontoTxt] = useState('')
+  const [descontoModo, setDescontoModo] = useState<'reais' | 'pct'>('reais')
+  const [mostrarCliente, setMostrarCliente] = useState(false)
   const [telefone, setTelefone] = useState('')
   const [nomeCliente, setNomeCliente] = useState('')
   const [erro, setErro] = useState('')
@@ -21,7 +44,7 @@ export default function Venda() {
 
   async function carregar() {
     const [p, f] = await Promise.all([
-      supabase.from('produtos').select('*').eq('ativo', true).order('nome'),
+      supabase.from('produtos').select('*').eq('ativo', true).order('nome_cupom'),
       supabase.from('formas_pagamento').select('*').eq('ativo', true).order('ordem'),
     ])
     if (p.error) setErro(p.error.message)
@@ -30,17 +53,18 @@ export default function Venda() {
   }
   useEffect(() => { carregar() }, [])
 
-  const resultados = useMemo(() => {
-    const t = semAcento(busca.trim())
-    if (!t) return []
-    const partes = t.split(/\s+/)
-    return produtos
-      .filter((p) => {
-        const alvo = semAcento(`${p.codigo} ${p.codigo_barras ?? ''} ${p.nome} ${p.nome_cupom}`)
-        return partes.every((x) => alvo.includes(x))
-      })
-      .slice(0, 12)
-  }, [busca, produtos])
+  const lista = useMemo(() => {
+    const f = FILTROS.find((x) => x.id === filtro) ?? FILTROS[0]
+    const partes = semAcento(busca.trim()).split(/\s+/).filter(Boolean)
+    return produtos.filter((p) => {
+      if (!f.testa(p)) return false
+      if (!partes.length) return true
+      const alvo = semAcento(`${p.codigo} ${p.codigo_barras ?? ''} ${p.nome} ${p.nome_cupom}`)
+      return partes.every((x) => alvo.includes(x))
+    })
+  }, [busca, filtro, produtos])
+
+  const noCarrinho = useMemo(() => new Map(carrinho.map((x) => [x.produto.id, x.quantidade])), [carrinho])
 
   function adicionar(p: Produto) {
     setCarrinho((c) => {
@@ -53,13 +77,15 @@ export default function Venda() {
   }
 
   function aoTeclar(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Escape') { setBusca(''); return }
     if (e.key !== 'Enter') return
     e.preventDefault()
     const t = busca.trim().toLowerCase()
-    // leitor de código de barras digita o código e aperta Enter
+    if (!t) return
+    // o leitor de código de barras digita o código e aperta Enter
     const exato = produtos.find((p) => p.codigo.toLowerCase() === t || (p.codigo_barras ?? '').toLowerCase() === t)
     if (exato) return adicionar(exato)
-    if (resultados.length === 1) adicionar(resultados[0])
+    if (lista.length === 1) adicionar(lista[0])
   }
 
   function mudarQtd(id: string, delta: number) {
@@ -73,12 +99,17 @@ export default function Venda() {
     setCarrinho((c) => c.map((x) => (x.produto.id === id ? { ...x, preco_unit: lerValor(txt) } : x)))
   }
 
+  const itens = carrinho.reduce((s, x) => s + x.quantidade, 0)
   const subtotal = carrinho.reduce((s, x) => s + x.preco_unit * x.quantidade, 0)
-  const desconto = Math.min(lerValor(descontoTxt), subtotal)
+  const descontoValor = lerValor(descontoTxt)
+  const desconto = Math.min(
+    Math.round((descontoModo === 'pct' ? (subtotal * Math.min(descontoValor, 100)) / 100 : descontoValor) * 100) / 100,
+    subtotal,
+  )
   const total = subtotal - desconto
 
   async function finalizar() {
-    if (!carrinho.length) return
+    if (!carrinho.length || salvando) return
     setSalvando(true); setErro('')
     try {
       const { data, error } = await supabase.rpc('registrar_venda', {
@@ -105,7 +136,7 @@ export default function Venda() {
           itens: carrinho.map((x) => ({ nome_cupom: x.produto.nome_cupom, quantidade: x.quantidade, preco_unit: x.preco_unit })),
         },
       })
-      setCarrinho([]); setDescontoTxt(''); setTelefone(''); setNomeCliente(''); setForma('pix')
+      setCarrinho([]); setDescontoTxt(''); setTelefone(''); setNomeCliente(''); setForma('pix'); setMostrarCliente(false)
       carregar()
     } catch (e) {
       setErro(erroTexto(e))
@@ -114,11 +145,29 @@ export default function Venda() {
     }
   }
 
+  function novaVenda() {
+    setConcluida(null)
+    setTimeout(() => buscaRef.current?.focus(), 50)
+  }
+
+  // Atalhos: F2 busca, F9 finaliza (ou começa nova venda), Esc limpa a busca
+  const atalho = useRef<(e: KeyboardEvent) => void>(() => {})
+  atalho.current = (e: KeyboardEvent) => {
+    if (e.key === 'F2') { e.preventDefault(); if (concluida) novaVenda(); else buscaRef.current?.focus() }
+    if (e.key === 'F9') { e.preventDefault(); if (concluida) novaVenda(); else finalizar() }
+  }
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => atalho.current(e)
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [])
+
   if (concluida) {
     const texto = textoCupom(concluida.cupom)
     return (
-      <div className="card estreito">
-        <h2>Venda nº {concluida.cupom.numero} registrada</h2>
+      <div className="card concluida">
+        <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+        <div className="mudo">Venda nº {concluida.cupom.numero} registrada</div>
         <p className="destaque">{dinheiro(concluida.cupom.total)}</p>
         <pre className="cupom">{texto}</pre>
         <div className="linha-botoes">
@@ -126,105 +175,154 @@ export default function Venda() {
             Enviar cupom no WhatsApp
           </a>
           <button onClick={() => navigator.clipboard.writeText(texto)}>Copiar cupom</button>
-          <button onClick={() => { setConcluida(null); setTimeout(() => buscaRef.current?.focus(), 50) }}>Nova venda</button>
+          <button onClick={novaVenda}>Nova venda <kbd>F9</kbd></button>
         </div>
-        {!concluida.telefone && <p className="mudo">Sem telefone: o WhatsApp vai pedir para você escolher o contato.</p>}
+        {!concluida.telefone && <p className="mudo pequeno">Sem telefone: o WhatsApp vai pedir para você escolher o contato.</p>}
       </div>
     )
   }
 
   return (
     <div className="venda">
-      <section className="card">
-        <input
-          ref={buscaRef}
-          autoFocus
-          className="busca"
-          placeholder="Buscar por nome ou código (ou passe o leitor)"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          onKeyDown={aoTeclar}
-        />
-        {resultados.length > 0 && (
-          <ul className="resultados">
-            {resultados.map((p) => (
-              <li key={p.id} onClick={() => adicionar(p)}>
-                <div>
-                  <b>{p.nome}</b> <span className="mudo">{p.codigo}</span>
-                  <div className="mudo pequeno">Cupom: {p.nome_cupom}</div>
-                </div>
-                <div className="dir">
-                  <b>{dinheiro(p.preco)}</b>
-                  <div className={`pequeno ${p.estoque <= 0 ? 'perigo' : 'mudo'}`}>{p.estoque} em estoque</div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-        {busca && resultados.length === 0 && <p className="mudo">Nada encontrado.</p>}
-
-        <table className="carrinho">
-          <tbody>
-            {carrinho.map((x) => (
-              <tr key={x.produto.id}>
-                <td>
-                  <b>{x.produto.nome_cupom}</b>
-                  <div className="mudo pequeno">{x.produto.codigo} · {x.produto.nome}</div>
-                  {x.quantidade > x.produto.estoque && <div className="perigo pequeno">Estoque no sistema: {x.produto.estoque}</div>}
-                </td>
-                <td className="qtd">
-                  <button onClick={() => mudarQtd(x.produto.id, -1)}>−</button>
-                  <span>{x.quantidade}</span>
-                  <button onClick={() => mudarQtd(x.produto.id, 1)}>+</button>
-                </td>
-                <td className="dir">
-                  <input className="preco" inputMode="decimal" defaultValue={x.preco_unit.toFixed(2).replace('.', ',')}
-                    onBlur={(e) => mudarPreco(x.produto.id, e.target.value)} />
-                  <div className="pequeno">{dinheiro(x.preco_unit * x.quantidade)}</div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!carrinho.length && <p className="mudo centro-txt">Nenhum item ainda.</p>}
-      </section>
-
-      <section className="card fechamento">
-        <div className="totais">
-          <div><span>Subtotal</span><b>{dinheiro(subtotal)}</b></div>
-          <label className="inline">Desconto (R$)
-            <input inputMode="decimal" value={descontoTxt} onChange={(e) => setDescontoTxt(e.target.value)} placeholder="0,00" />
-          </label>
-          <div className="total"><span>Total</span><b>{dinheiro(total)}</b></div>
+      <section className="card catalogo">
+        <div className="busca-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input
+            ref={buscaRef}
+            autoFocus
+            className="busca"
+            placeholder="Buscar produto ou passar o leitor de código"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            onKeyDown={aoTeclar}
+          />
+          <kbd>F2</kbd>
         </div>
-
-        <div className="formas">
-          {formas.map((f) => (
-            <button key={f.codigo} className={forma === f.codigo ? 'selecionada' : ''} onClick={() => setForma(f.codigo)}>{f.nome}</button>
+        <div className="pilulas">
+          {FILTROS.map((f, i) => (
+            <span key={f.id} style={{ display: 'contents' }}>
+              {i === 3 && <span className="sep" />}
+              <button className={filtro === f.id ? 'ativa' : ''} onClick={() => { setFiltro(f.id); buscaRef.current?.focus() }}>{f.nome}</button>
+            </span>
           ))}
         </div>
-        {forma === 'credito_parcelado' && (
-          <label className="inline">Parcelas
-            <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
-              {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
-                <option key={n} value={n}>{n}x de {dinheiro(total / n)}</option>
-              ))}
-            </select>
-          </label>
-        )}
+        <div className="contagem">{lista.length} {lista.length === 1 ? 'produto' : 'produtos'}</div>
+        <div className="grade-produtos">
+          {lista.map((p) => {
+            const q = noCarrinho.get(p.id)
+            return (
+              <button key={p.id} className={`produto ${ehMaq(p) ? 'maq' : 'bij'}`} onClick={() => adicionar(p)} title={`${p.codigo} · ${p.nome}`}>
+                {q ? <span className="qtd-no-carrinho">{q}</span> : null}
+                <div className="miniatura">{(p.nome_cupom || p.nome).charAt(0).toUpperCase()}</div>
+                <div>
+                  <div className="tipo">{p.codigo}</div>
+                  <div className="nome">{p.nome_cupom}</div>
+                </div>
+                <div className="rodape">
+                  <span className="preco-card">{dinheiro(p.preco)}</span>
+                  <span className={`selo ${p.estoque <= 0 ? 'zero' : estoqueBaixo(p) ? 'baixo' : ''}`}>
+                    {p.estoque <= 0 ? 'sem estoque' : `${p.estoque} un`}
+                  </span>
+                </div>
+              </button>
+            )
+          })}
+          {!lista.length && <div className="vazio">Nada encontrado.</div>}
+        </div>
+      </section>
 
-        <label>WhatsApp da cliente (opcional)
-          <input inputMode="tel" placeholder="(43) 99999-0000" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
-        </label>
-        <label>Nome (opcional)
-          <input value={nomeCliente} onChange={(e) => setNomeCliente(e.target.value)} />
-        </label>
+      <section className="card checkout">
+        <div className="checkout-topo">
+          <div>
+            <h2>Venda atual</h2>
+            <span className="mudo">{itens ? `${itens} ${itens === 1 ? 'item' : 'itens'}` : 'Nenhum item'}</span>
+          </div>
+          {carrinho.length > 0 && <button className="link" onClick={() => setCarrinho([])}>Limpar</button>}
+        </div>
 
-        {erro && <p className="aviso">{erro}</p>}
-        <button className="primario grande" disabled={!carrinho.length || salvando} onClick={finalizar}>
-          {salvando ? 'Registrando…' : `Fechar venda · ${dinheiro(total)}`}
-        </button>
-        <p className="mudo pequeno">Passe o valor na maquininha Sicredi e depois feche aqui.</p>
+        <div className="itens">
+          {!carrinho.length && (
+            <div className="carrinho-vazio">
+              <div>
+                <div className="logo-script">E</div>
+                Toque num produto ou passe o leitor para começar.
+              </div>
+            </div>
+          )}
+          {carrinho.map((x) => (
+            <div className="item" key={x.produto.id}>
+              <div>
+                <div className="nome">{x.produto.nome_cupom}</div>
+                <div className="sub">{x.produto.codigo}</div>
+              </div>
+              <div className="total-item">{dinheiro(x.preco_unit * x.quantidade)}</div>
+              <div className="controles">
+                <div className="qtd">
+                  <button onClick={() => mudarQtd(x.produto.id, -1)} aria-label="Menos">−</button>
+                  <span>{x.quantidade}</span>
+                  <button onClick={() => mudarQtd(x.produto.id, 1)} aria-label="Mais">+</button>
+                </div>
+                <label className="preco-item">un
+                  <input inputMode="decimal" defaultValue={x.preco_unit.toFixed(2).replace('.', ',')}
+                    onBlur={(e) => mudarPreco(x.produto.id, e.target.value)} />
+                </label>
+              </div>
+              {x.quantidade > x.produto.estoque && <div className="aviso-estoque">No sistema há {x.produto.estoque} em estoque.</div>}
+            </div>
+          ))}
+        </div>
+
+        <div className="fechar">
+          <div className="totais">
+            <div><span className="mudo">Subtotal</span><b>{dinheiro(subtotal)}</b></div>
+            <div>
+              <span className="mudo">Desconto{desconto > 0 && descontoModo === 'pct' ? ` (${dinheiro(desconto)})` : ''}</span>
+              <span className="desconto">
+                <span className="alterna">
+                  <button className={descontoModo === 'reais' ? 'ativa' : ''} onClick={() => setDescontoModo('reais')}>R$</button>
+                  <button className={descontoModo === 'pct' ? 'ativa' : ''} onClick={() => setDescontoModo('pct')}>%</button>
+                </span>
+                <input inputMode="decimal" value={descontoTxt} onChange={(e) => setDescontoTxt(e.target.value)} placeholder="0" />
+              </span>
+            </div>
+            <div className="total"><span>Total</span><b>{dinheiro(total)}</b></div>
+          </div>
+
+          <div className="formas">
+            {formas.map((f) => (
+              <button key={f.codigo} className={forma === f.codigo ? 'selecionada' : ''} onClick={() => setForma(f.codigo)}>{f.nome}</button>
+            ))}
+          </div>
+          {forma === 'credito_parcelado' && (
+            <label className="inline">Parcelas
+              <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
+                {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
+                  <option key={n} value={n}>{n}x de {dinheiro(total / n)}</option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {mostrarCliente ? (
+            <div className="cliente">
+              <label>WhatsApp
+                <input inputMode="tel" placeholder="(43) 99999-0000" value={telefone} onChange={(e) => setTelefone(e.target.value)} autoFocus />
+              </label>
+              <label>Nome
+                <input value={nomeCliente} onChange={(e) => setNomeCliente(e.target.value)} />
+              </label>
+            </div>
+          ) : (
+            <button className="link cliente-toggle" onClick={() => setMostrarCliente(true)}>+ Cliente (WhatsApp para o cupom)</button>
+          )}
+
+          {erro && <p className="aviso">{erro}</p>}
+          <button className="primario grande finalizar" disabled={!carrinho.length || salvando} onClick={finalizar}>
+            <span>{salvando ? 'Registrando…' : 'Finalizar venda'}</span>
+            <span>{dinheiro(total)} <kbd>F9</kbd></span>
+          </button>
+          <p className="dica">Passe o valor na maquininha Sicredi e depois finalize aqui.</p>
+        </div>
       </section>
     </div>
   )

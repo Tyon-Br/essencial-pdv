@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { erroTexto } from '../lib/format'
+import Logo from '../components/Logo'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -35,9 +36,9 @@ export default function Login() {
   }
 
   return (
-    <div className="centro">
+    <div className="tela-login">
       <form className="card estreito" onSubmit={entrar}>
-        <h1 className="marca grande">Essencial <span>PDV</span></h1>
+        <Logo tamanho="grande" />
         <label>E-mail
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </label>
