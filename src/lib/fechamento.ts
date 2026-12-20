@@ -1,14 +1,18 @@
-// Fechamento do mês: regra conservadora até o fixo do mês estar pago.
-// Por dia: sobra = vendido (sem o dinheiro devolvido) − custo dos produtos − desconto% do vendido.
-// Enquanto o guardado do mês não cobre o fixo, guardar% da sobra fica guardada e o resto fica livre.
-// Quando o guardado chega ao fixo, o mês está pago e a sobra inteira fica livre.
+// Fechamento do mês (regra dele, 20/12): por dia,
+// sobra = vendido (sem o dinheiro devolvido) − custo dos produtos − desconto% do vendido − fixo do dia.
+// Fixo do dia = fixo do mês ÷ dias de venda; só conta nos dias com movimento.
+// Enquanto o caixa guardado no mês não chega à meta, guardar% da sobra vai para o caixa e o resto fica livre.
+// No dia em que bate a meta, guarda só o que falta; daí em diante a sobra inteira fica livre.
 
-export type Regra = { fixo: number; desconto: number; guardar: number }
-export const REGRA_PADRAO: Regra = { fixo: 3000, desconto: 7, guardar: 50 }
+export type Regra = { fixo: number; dias: number; desconto: number; guardar: number; meta: number }
+export const REGRA_PADRAO: Regra = { fixo: 3000, dias: 26, desconto: 7, guardar: 50, meta: 3000 }
+
+export const fixoDoDia = (r: Regra) => (r.dias > 0 ? Math.round((r.fixo / r.dias) * 100) / 100 : 0)
 
 export type DiaBruto = { dia: string; vendido: number; custo: number; vendas: number }
 export type DiaFechamento = DiaBruto & {
   desconto: number
+  fixo: number
   sobra: number
   guardado: number
   livre: number
@@ -18,6 +22,7 @@ export type Fechamento = {
   dias: DiaFechamento[]
   guardado: number
   falta: number
+  fixoPago: number
   livre: number
   sobra: number
   vendido: number
@@ -31,27 +36,31 @@ export function calcularFechamento(dias: DiaBruto[], regra: Regra): Fechamento {
   let livreTotal = 0
   let sobraTotal = 0
   let vendidoTotal = 0
+  let fixoTotal = 0
+  const fixo = fixoDoDia(regra)
   let pagoEm: string | null = null
   const saida: DiaFechamento[] = []
   for (const d of [...dias].sort((a, b) => a.dia.localeCompare(b.dia))) {
     const desconto = r2(d.vendido * regra.desconto / 100)
-    const sobra = r2(d.vendido - d.custo - desconto)
+    const sobra = r2(d.vendido - d.custo - desconto - fixo)
     let guardado = 0
-    if (sobra > 0 && acum < regra.fixo) {
-      guardado = r2(Math.min(sobra * regra.guardar / 100, regra.fixo - acum))
+    if (sobra > 0 && acum < regra.meta) {
+      guardado = r2(Math.min(sobra * regra.guardar / 100, regra.meta - acum))
     }
     const livre = r2(sobra - guardado)
     acum = r2(acum + guardado)
-    if (!pagoEm && acum >= regra.fixo && regra.fixo > 0) pagoEm = d.dia
+    if (!pagoEm && acum >= regra.meta && regra.meta > 0) pagoEm = d.dia
+    fixoTotal = r2(fixoTotal + fixo)
     livreTotal = r2(livreTotal + livre)
     sobraTotal = r2(sobraTotal + sobra)
     vendidoTotal = r2(vendidoTotal + d.vendido)
-    saida.push({ ...d, desconto, sobra, guardado, livre, guardadoAcum: acum })
+    saida.push({ ...d, desconto, fixo, sobra, guardado, livre, guardadoAcum: acum })
   }
   return {
     dias: saida,
     guardado: acum,
-    falta: r2(Math.max(regra.fixo - acum, 0)),
+    falta: r2(Math.max(regra.meta - acum, 0)),
+    fixoPago: fixoTotal,
     livre: livreTotal,
     sobra: sobraTotal,
     vendido: vendidoTotal,

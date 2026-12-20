@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { dinheiro, erroTexto, hojeSP } from '../lib/format'
 import {
-  calcularFechamento, diaCurto, diaSP, limitesMes, nomeMes, REGRA_PADRAO,
+  calcularFechamento, diaCurto, diaSP, fixoDoDia, limitesMes, nomeMes, REGRA_PADRAO,
   type DiaBruto, type Fechamento, type Regra,
 } from '../lib/fechamento'
 
@@ -34,7 +34,7 @@ export default function FechamentoMes() {
         const { de, ate } = limitesMes(mes)
         const [params, vendas, devs] = await Promise.all([
           supabase.from('parametros').select('chave, valor')
-            .in('chave', ['fixo_mensal', 'fechamento_desconto_percent', 'fechamento_guardar_percent']),
+            .in('chave', ['fixo_mensal', 'dias_venda_mes', 'fechamento_desconto_percent', 'fechamento_guardar_percent', 'meta_caixa']),
           todos<Venda>((a, b) => supabase.from('vendas').select('criado_em, total, custo_total')
             .eq('status', 'concluida').gte('criado_em', de).lt('criado_em', ate).order('criado_em').range(a, b)),
           todos<Dev>((a, b) => supabase.from('devolucoes').select('criado_em, valor_reembolso, custo_retorno')
@@ -43,6 +43,8 @@ export default function FechamentoMes() {
         const p = new Map((params.data ?? []).map((x: { chave: string; valor: number }) => [x.chave, Number(x.valor)]))
         const r: Regra = {
           fixo: p.get('fixo_mensal') ?? REGRA_PADRAO.fixo,
+          dias: p.get('dias_venda_mes') ?? REGRA_PADRAO.dias,
+          meta: p.get('meta_caixa') ?? p.get('fixo_mensal') ?? REGRA_PADRAO.meta,
           desconto: p.get('fechamento_desconto_percent') ?? REGRA_PADRAO.desconto,
           guardar: p.get('fechamento_guardar_percent') ?? REGRA_PADRAO.guardar,
         }
@@ -71,7 +73,8 @@ export default function FechamentoMes() {
   if (erro) return <section className="card fechamento"><p className="aviso">Não consegui calcular o fechamento do mês: {erro}</p></section>
   if (!f) return <section className="card fechamento"><p className="mudo">Calculando o fechamento do mês…</p></section>
 
-  const pct = regra.fixo > 0 ? Math.min(100, (f.guardado / regra.fixo) * 100) : 100
+  const pct = regra.meta > 0 ? Math.min(100, (f.guardado / regra.meta) * 100) : 100
+  const fixoDia = fixoDoDia(regra)
   const pago = f.falta <= 0
   const d = f.dias.find((x) => x.dia === hoje)
 
@@ -79,17 +82,17 @@ export default function FechamentoMes() {
     <section className={`card fechamento${pago ? ' pago' : ''}`}>
       <div className="fech-topo">
         <h3>Fechamento de {nomeMes(mes)}</h3>
-        <span className="mudo pequeno">fixo do mês {dinheiro(regra.fixo)}</span>
+        <span className="mudo pequeno">fixo do dia {dinheiro(fixoDia)} ({dinheiro(regra.fixo)} ÷ {regra.dias} dias)</span>
       </div>
 
       <div className="fech-principal">
         <div>
-          <span className="fech-rotulo">Guardado para o fixo</span>
-          <b className="fech-valor">{dinheiro(f.guardado)} <small>de {dinheiro(regra.fixo)}</small></b>
+          <span className="fech-rotulo">Guardado no caixa</span>
+          <b className="fech-valor">{dinheiro(f.guardado)} <small>de {dinheiro(regra.meta)}</small></b>
         </div>
         <div className="fech-status">
           {pago
-            ? <span className="ok">Mês pago{f.pagoEm ? ` em ${diaCurto(f.pagoEm)}` : ''}. Agora a sobra inteira fica livre.</span>
+            ? <span className="ok">Meta batida{f.pagoEm ? ` em ${diaCurto(f.pagoEm)}` : ''}. Agora a sobra inteira fica livre.</span>
             : <span>Faltam <b>{dinheiro(f.falta)}</b></span>}
         </div>
       </div>
@@ -98,13 +101,14 @@ export default function FechamentoMes() {
       </div>
 
       <div className="fech-numeros">
-        <div><span>Livre no mês</span><b>{dinheiro(f.livre)}</b><small>para caixa e melhorias</small></div>
+        <div><span>Fixo já separado</span><b>{dinheiro(f.fixoPago)} <small>de {dinheiro(regra.fixo)}</small></b><small>{f.dias.length} {f.dias.length === 1 ? 'dia' : 'dias'} × {dinheiro(fixoDia)}</small></div>
+        <div><span>Livre no mês</span><b>{dinheiro(f.livre)}</b><small>para comprar coisas para a loja</small></div>
         <div>
           <span>Hoje</span>
           {d ? (
             <>
               <b>{dinheiro(d.sobra)} <small>de sobra</small></b>
-              <small>{dinheiro(d.guardado)} guardado · {dinheiro(d.livre)} livre</small>
+              <small>{dinheiro(d.guardado)} para o caixa · {dinheiro(d.livre)} livre</small>
             </>
           ) : (
             <><b className="mudo">—</b><small>ainda sem vendas hoje</small></>
@@ -113,8 +117,8 @@ export default function FechamentoMes() {
       </div>
 
       <p className="mudo pequeno fech-regra">
-        Sobra do dia = vendido − custo dos produtos − {regra.desconto}% (imposto e cartão).
-        {pago ? ' ' : ` Até o fixo estar coberto, ${regra.guardar}% da sobra fica guardada; depois, tudo fica livre. `}
+        Sobra do dia = vendido − custo dos produtos − {regra.desconto}% (imposto e cartão) − fixo do dia.
+        {pago ? ' ' : ` ${regra.guardar}% da sobra vai para o caixa até chegar a ${dinheiro(regra.meta)}; depois, tudo fica livre. `}
         {f.dias.length > 0 && (
           <button type="button" className="link" onClick={() => setVerDias(!verDias)}>
             {verDias ? 'Esconder dia a dia' : 'Ver dia a dia'}
@@ -125,7 +129,7 @@ export default function FechamentoMes() {
       {verDias && (
         <div className="fech-dias">
           <table className="tabela"><thead>
-            <tr><th>Dia</th><th className="dir">Vendido</th><th className="dir">Sobra</th><th className="dir">Guardado</th><th className="dir">Livre</th></tr>
+            <tr><th>Dia</th><th className="dir">Vendido</th><th className="dir">Sobra</th><th className="dir">Caixa</th><th className="dir">Livre</th></tr>
           </thead><tbody>
             {[...f.dias].reverse().map((x) => (
               <tr key={x.dia}>
