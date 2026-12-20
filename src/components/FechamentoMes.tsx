@@ -101,7 +101,7 @@ export default function FechamentoMes() {
       </div>
 
       <div className="fech-numeros">
-        <div><span>Fixo já separado</span><b>{dinheiro(f.fixoPago)} <small>de {dinheiro(regra.fixo)}</small></b><small>{f.dias.length} {f.dias.length === 1 ? 'dia' : 'dias'} × {dinheiro(fixoDia)}</small></div>
+        <div><span>Fixo já separado</span><b>{dinheiro(f.fixoPago)}</b><small>{f.dias.length} {f.dias.length === 1 ? 'dia' : 'dias'} × {dinheiro(fixoDia)}, de {dinheiro(regra.fixo)} no mês</small></div>
         <div><span>Livre no mês</span><b>{dinheiro(f.livre)}</b><small>para comprar coisas para a loja</small></div>
         <div>
           <span>Hoje</span>

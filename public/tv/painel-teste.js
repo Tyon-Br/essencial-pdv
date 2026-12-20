@@ -24683,20 +24683,16 @@ function FechamentoMes() {
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "fech-numeros", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fixo j\xE1 separado" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("b", { children: [
-          dinheiro(f.fixoPago),
-          " ",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [
-            "de ",
-            dinheiro(regra.fixo)
-          ] })
-        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: dinheiro(f.fixoPago) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [
           f.dias.length,
           " ",
           f.dias.length === 1 ? "dia" : "dias",
           " \xD7 ",
-          dinheiro(fixoDia)
+          dinheiro(fixoDia),
+          ", de ",
+          dinheiro(regra.fixo),
+          " no m\xEAs"
         ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [

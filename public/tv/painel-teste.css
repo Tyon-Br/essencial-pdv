@@ -1305,6 +1305,11 @@ main.modo-venda {
   max-height: 320px;
   overflow: auto;
 }
+@media (max-width: 640px) {
+  .fech-numeros > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
 .fech-dias .tabela tbody tr {
   cursor: default;
 }

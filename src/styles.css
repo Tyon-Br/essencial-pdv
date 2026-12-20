@@ -266,6 +266,7 @@ main.modo-venda { overflow: clip; padding: 1rem 1.2rem 1.2rem; }
 .fech-regra { margin: 0; }
 .fech-regra .link { font-size: .78rem; padding: 0 .2em; }
 .fech-dias { max-height: 320px; overflow: auto; }
+@media (max-width: 640px) { .fech-numeros > div:last-child { grid-column: 1 / -1; } }
 .fech-dias .tabela tbody tr { cursor: default; }
 
 /* Celular e tablet em pé: volta a rolar normalmente */
