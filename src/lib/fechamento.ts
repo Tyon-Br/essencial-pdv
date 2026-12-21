@@ -1,6 +1,7 @@
 // Fechamento do mês (regra dele, 20/12): por dia,
 // sobra = vendido (sem o dinheiro devolvido) − custo dos produtos − desconto% do vendido − fixo do dia.
-// Fixo do dia = fixo do mês ÷ dias de venda; só conta nos dias com movimento.
+// Fixo do dia = fixo do mês ÷ dias de venda; só conta nos dias com venda ou devolução.
+// Despesas avulsas do dia (ex.: anúncio rateado) também saem antes da divisão.
 // Enquanto o caixa guardado no mês não chega à meta, guardar% da sobra vai para o caixa e o resto fica livre.
 // No dia em que bate a meta, guarda só o que falta; daí em diante a sobra inteira fica livre.
 
@@ -9,7 +10,7 @@ export const REGRA_PADRAO: Regra = { fixo: 3000, dias: 26, desconto: 7, guardar:
 
 export const fixoDoDia = (r: Regra) => (r.dias > 0 ? Math.round((r.fixo / r.dias) * 100) / 100 : 0)
 
-export type DiaBruto = { dia: string; vendido: number; custo: number; vendas: number }
+export type DiaBruto = { dia: string; vendido: number; custo: number; vendas: number; despesas: number; movimento: boolean }
 export type DiaFechamento = DiaBruto & {
   desconto: number
   fixo: number
@@ -42,7 +43,8 @@ export function calcularFechamento(dias: DiaBruto[], regra: Regra): Fechamento {
   const saida: DiaFechamento[] = []
   for (const d of [...dias].sort((a, b) => a.dia.localeCompare(b.dia))) {
     const desconto = r2(d.vendido * regra.desconto / 100)
-    const sobra = r2(d.vendido - d.custo - desconto - fixo)
+    const fixoDia = d.movimento ? fixo : 0
+    const sobra = r2(d.vendido - d.custo - desconto - fixoDia - d.despesas)
     let guardado = 0
     if (sobra > 0 && acum < regra.meta) {
       guardado = r2(Math.min(sobra * regra.guardar / 100, regra.meta - acum))
@@ -50,11 +52,11 @@ export function calcularFechamento(dias: DiaBruto[], regra: Regra): Fechamento {
     const livre = r2(sobra - guardado)
     acum = r2(acum + guardado)
     if (!pagoEm && acum >= regra.meta && regra.meta > 0) pagoEm = d.dia
-    fixoTotal = r2(fixoTotal + fixo)
+    fixoTotal = r2(fixoTotal + fixoDia)
     livreTotal = r2(livreTotal + livre)
     sobraTotal = r2(sobraTotal + sobra)
     vendidoTotal = r2(vendidoTotal + d.vendido)
-    saida.push({ ...d, desconto, fixo, sobra, guardado, livre, guardadoAcum: acum })
+    saida.push({ ...d, desconto, fixo: fixoDia, sobra, guardado, livre, guardadoAcum: acum })
   }
   return {
     dias: saida,

@@ -9,6 +9,7 @@ import Caixa from './pages/Caixa'
 import Painel from './pages/Painel'
 import Clientes from './pages/Clientes'
 import Logo from './components/Logo'
+import { PedirSenha, bloquear, useLiberado } from './components/Senha'
 
 const ABAS = [
   { id: 'venda', nome: 'Vender' },
@@ -30,6 +31,7 @@ export default function App() {
   const [carregando, setCarregando] = useState(true)
   const [membro, setMembro] = useState<boolean | null>(null)
   const [aba, setAba] = useState<Aba>(abaDaUrl())
+  const liberado = useLiberado()
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -82,6 +84,12 @@ export default function App() {
         <div className="usuario">
           {aba === 'venda' && <span className="atalhos"><kbd>F2</kbd> buscar · <kbd>F9</kbd> finalizar</span>}
           <span className="quem" title={email}>{email.split('@')[0]}</span>
+          {liberado && (
+            <button className="botao-sair" onClick={() => { bloquear(); window.location.hash = 'venda' }} title="Bloquear as áreas restritas">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+              Bloquear
+            </button>
+          )}
           <button className="botao-sair" onClick={sair} title="Sair do PDV (logout)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5" /><path d="M5 12h11" /></svg>
             Sair do PDV
@@ -90,11 +98,16 @@ export default function App() {
       </header>
       <main className={aba === 'venda' ? 'modo-venda' : ''}>
         {aba === 'venda' && <Venda />}
+        {aba !== 'venda' && !liberado && (
+          <PedirSenha area={ABAS.find((a) => a.id === aba)?.nome ?? ''} onVoltar={() => { window.location.hash = 'venda' }} />
+        )}
+        {aba !== 'venda' && liberado && <>
         {aba === 'estoque' && <Estoque />}
         {aba === 'vendas' && <Vendas />}
         {aba === 'clientes' && <Clientes />}
         {aba === 'caixa' && <Caixa />}
         {aba === 'painel' && <Painel />}
+        </>}
       </main>
     </div>
   )

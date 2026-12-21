@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { dataHora, dinheiro, hojeSP, inicioMesSP, num } from '../lib/format'
 import FechamentoMes from '../components/FechamentoMes'
+import { TrocarSenha } from '../components/Senha'
 
 type P = {
   qtd_vendas: number; qtd_itens: number; faturamento: number; custo: number; lucro_bruto: number
@@ -104,6 +105,7 @@ export default function Painel() {
           </div>
         </>
       )}
+      <TrocarSenha />
     </div>
   )
 }

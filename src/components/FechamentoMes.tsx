@@ -18,6 +18,7 @@ async function todos<T>(consulta: (de: number, ate: number) => PromiseLike<{ dat
 
 type Venda = { criado_em: string; total: number; custo_total: number }
 type Dev = { criado_em: string; valor_reembolso: number; custo_retorno: number }
+type Despesa = { id: string; data: string; valor: number; descricao: string }
 
 export default function FechamentoMes() {
   const hoje = hojeSP()
@@ -31,6 +32,38 @@ export default function FechamentoMes() {
   const [form, setForm] = useState({ fixo: '', dias: '', meta: '' })
   const [salvando, setSalvando] = useState(false)
   const [erroForm, setErroForm] = useState('')
+  const [despesas, setDespesas] = useState<Despesa[]>([])
+  const [lancando, setLancando] = useState(false)
+  const [desp, setDesp] = useState({ valor: '', descricao: '', dias: '1' })
+  const [erroDesp, setErroDesp] = useState('')
+
+  async function lancarDespesa() {
+    const total = lerValor(desp.valor)
+    const dias = Math.round(Number(desp.dias || '1'))
+    const descricao = desp.descricao.trim()
+    if (!(total > 0) || !descricao || !(dias >= 1 && dias <= 31)) {
+      setErroDesp('Informe o valor, o que foi e em quantos dias dividir (1 a 31).')
+      return
+    }
+    const parte = Math.floor((total / dias) * 100) / 100
+    const linhas = Array.from({ length: dias }, (_, i) => {
+      const dt = new Date(hoje + 'T12:00:00Z'); dt.setUTCDate(dt.getUTCDate() + i)
+      const valor = i === dias - 1 ? Math.round((total - parte * (dias - 1)) * 100) / 100 : parte
+      return { data: dt.toISOString().slice(0, 10), valor, descricao: dias > 1 ? `${descricao} ${i + 1}/${dias}` : descricao }
+    })
+    setSalvando(true); setErroDesp('')
+    const { error } = await supabase.from('despesas').insert(linhas)
+    setSalvando(false)
+    if (error) { setErroDesp(erroTexto(error)); return }
+    setLancando(false); setDesp({ valor: '', descricao: '', dias: '1' }); setVersao((v) => v + 1)
+  }
+
+  async function apagarDespesa(d: Despesa) {
+    if (!window.confirm(`Apagar a despesa "${d.descricao}" de ${dinheiro(d.valor)}?`)) return
+    const { error } = await supabase.from('despesas').delete().eq('id', d.id)
+    if (error) { window.alert(erroTexto(error)); return }
+    setVersao((v) => v + 1)
+  }
 
   function abrirEdicao() {
     const br = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -68,13 +101,15 @@ export default function FechamentoMes() {
     ;(async () => {
       try {
         const { de, ate } = limitesMes(mes)
-        const [params, vendas, devs] = await Promise.all([
+        const [params, vendas, devs, desps] = await Promise.all([
           supabase.from('parametros').select('chave, valor')
             .in('chave', ['fixo_mensal', 'dias_venda_mes', 'fechamento_desconto_percent', 'fechamento_guardar_percent', 'meta_caixa']),
           todos<Venda>((a, b) => supabase.from('vendas').select('criado_em, total, custo_total')
             .eq('status', 'concluida').gte('criado_em', de).lt('criado_em', ate).order('criado_em').range(a, b)),
           todos<Dev>((a, b) => supabase.from('devolucoes').select('criado_em, valor_reembolso, custo_retorno')
             .gte('criado_em', de).lt('criado_em', ate).order('criado_em').range(a, b)),
+          todos<Despesa>((a, b) => supabase.from('despesas').select('id, data, valor, descricao')
+            .gte('data', de.slice(0, 10)).lt('data', ate.slice(0, 10)).order('data').range(a, b)),
         ])
         const p = new Map((params.data ?? []).map((x: { chave: string; valor: number }) => [x.chave, Number(x.valor)]))
         const r: Regra = {
@@ -87,18 +122,22 @@ export default function FechamentoMes() {
         const porDia = new Map<string, DiaBruto>()
         const pegar = (dia: string) => {
           let d = porDia.get(dia)
-          if (!d) { d = { dia, vendido: 0, custo: 0, vendas: 0 }; porDia.set(dia, d) }
+          if (!d) { d = { dia, vendido: 0, custo: 0, vendas: 0, despesas: 0, movimento: false }; porDia.set(dia, d) }
           return d
         }
         for (const v of vendas) {
           const d = pegar(diaSP(v.criado_em))
-          d.vendido += Number(v.total); d.custo += Number(v.custo_total); d.vendas += 1
+          d.vendido += Number(v.total); d.custo += Number(v.custo_total); d.vendas += 1; d.movimento = true
         }
         for (const x of devs) {
           const d = pegar(diaSP(x.criado_em))
-          d.vendido -= Number(x.valor_reembolso); d.custo -= Number(x.custo_retorno)
+          d.vendido -= Number(x.valor_reembolso); d.custo -= Number(x.custo_retorno); d.movimento = true
         }
-        if (vivo) { setRegra(r); setF(calcularFechamento([...porDia.values()], r)) }
+        // Despesas de dias que ainda não chegaram ficam só listadas; entram na conta no dia delas.
+        for (const x of desps) {
+          if (x.data <= hoje) pegar(x.data).despesas += Number(x.valor)
+        }
+        if (vivo) { setDespesas(desps.map((x) => ({ ...x, valor: Number(x.valor) }))); setRegra(r); setF(calcularFechamento([...porDia.values()], r)) }
       } catch (e) {
         if (vivo) setErro(erroTexto(e))
       }
@@ -162,6 +201,7 @@ export default function FechamentoMes() {
             <>
               <b>{dinheiro(d.sobra)} <small>de sobra</small></b>
               <small>{dinheiro(d.guardado)} para o caixa · {dinheiro(d.livre)} livre</small>
+              {d.despesas > 0 && <small className="fech-desp-hoje">já sem {dinheiro(d.despesas)} de despesa</small>}
             </>
           ) : (
             <><b className="mudo">—</b><small>ainda sem vendas hoje</small></>
@@ -170,14 +210,29 @@ export default function FechamentoMes() {
       </div>
 
       <p className="mudo pequeno fech-regra">
-        Sobra do dia = vendido − custo dos produtos − {regra.desconto}% (imposto e cartão) − fixo do dia.
+        Sobra do dia = vendido − custo dos produtos − {regra.desconto}% (imposto e cartão) − fixo do dia − despesas do dia.
         {pago ? ' ' : ` ${regra.guardar}% da sobra vai para o caixa até chegar a ${dinheiro(regra.meta)}; depois, tudo fica livre. `}
+        {!lancando && <button type="button" className="link" onClick={() => { setErroDesp(''); setLancando(true) }}>Lançar despesa</button>}
         {f.dias.length > 0 && (
           <button type="button" className="link" onClick={() => setVerDias(!verDias)}>
             {verDias ? 'Esconder dia a dia' : 'Ver dia a dia'}
           </button>
         )}
       </p>
+
+      {lancando && (
+        <form className="fech-editar" onSubmit={(e) => { e.preventDefault(); lancarDespesa() }}>
+          <label>Valor total (R$)<input inputMode="decimal" value={desp.valor} onChange={(e) => setDesp({ ...desp, valor: e.target.value })} /></label>
+          <label>O que foi<input value={desp.descricao} placeholder="ex.: anúncio no Instagram" onChange={(e) => setDesp({ ...desp, descricao: e.target.value })} /></label>
+          <label>Dividir em quantos dias<input inputMode="numeric" value={desp.dias} onChange={(e) => setDesp({ ...desp, dias: e.target.value })} /></label>
+          <div className="fech-editar-botoes">
+            <button type="button" onClick={() => setLancando(false)} disabled={salvando}>Cancelar</button>
+            <button type="submit" className="primario" disabled={salvando}>{salvando ? 'Salvando…' : 'Lançar'}</button>
+          </div>
+          {erroDesp && <p className="aviso">{erroDesp}</p>}
+          <p className="mudo pequeno">A despesa sai da sobra a partir de hoje, uma parte por dia, antes de dividir entre caixa e livre.</p>
+        </form>
+      )}
 
       {verDias && (
         <div className="fech-dias">
@@ -186,7 +241,7 @@ export default function FechamentoMes() {
           </thead><tbody>
             {[...f.dias].reverse().map((x) => (
               <tr key={x.dia}>
-                <td>{diaCurto(x.dia)}<div className="mudo pequeno">{x.vendas} {x.vendas === 1 ? 'venda' : 'vendas'}</div></td>
+                <td>{diaCurto(x.dia)}<div className="mudo pequeno">{x.vendas} {x.vendas === 1 ? 'venda' : 'vendas'}{x.despesas > 0 ? ` · despesa ${dinheiro(x.despesas)}` : ''}</div></td>
                 <td className="dir">{dinheiro(x.vendido)}</td>
                 <td className="dir">{dinheiro(x.sobra)}</td>
                 <td className="dir">{dinheiro(x.guardado)}</td>
@@ -194,6 +249,21 @@ export default function FechamentoMes() {
               </tr>
             ))}
           </tbody></table>
+          {despesas.length > 0 && (
+            <>
+              <h4 className="fech-sub">Despesas do mês</h4>
+              <table className="tabela"><tbody>
+                {despesas.map((x) => (
+                  <tr key={x.id}>
+                    <td>{diaCurto(x.data)}{x.data > hoje && <div className="mudo pequeno">ainda vai entrar</div>}</td>
+                    <td>{x.descricao}</td>
+                    <td className="dir">{dinheiro(x.valor)}</td>
+                    <td className="dir"><button type="button" className="link perigo-link" title="Apagar despesa" onClick={() => apagarDespesa(x)}>Apagar</button></td>
+                  </tr>
+                ))}
+              </tbody></table>
+            </>
+          )}
         </div>
       )}
     </section>

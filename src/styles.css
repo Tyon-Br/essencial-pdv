@@ -271,6 +271,10 @@ main.modo-venda { overflow: clip; padding: 1rem 1.2rem 1.2rem; }
 .fech-editar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .2rem .8rem; background: var(--fundo); border-radius: 12px; padding: .5rem .9rem .7rem; }
 .fech-editar label { margin: .3em 0; }
 .fech-editar-botoes { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: .5rem; }
+.fech-desp-hoje { display: block; color: var(--alerta) !important; }
+.fech-sub { margin: .9rem 0 .2rem; font-size: .85rem; }
+.perigo-link { color: var(--perigo) !important; font-size: .78rem; }
+.fech-regra .link + .link { margin-left: .3em; }
 .fech-editar .aviso, .fech-editar .mudo { grid-column: 1 / -1; margin: 0; }
 .fech-dias .tabela tbody tr { cursor: default; }
 
@@ -425,3 +429,14 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
   .cupom-img.lado { grid-template-columns: 1fr; }
   .cupom-img.lado .cupom-previa { order: 2; justify-self: center; }
 }
+
+/* Senha das áreas restritas */
+.senha-tela { display: grid; place-items: start center; padding: 2rem .5rem; }
+.senha-card { display: grid; gap: .3rem; max-width: 400px; }
+.senha-card h2 { margin: .2rem 0; font-size: 1.15rem; }
+.senha-icone { width: 44px; height: 44px; border-radius: 50%; background: var(--blush); display: grid; place-items: center; }
+.senha-icone svg { width: 22px; height: 22px; fill: none; stroke: var(--rose-escuro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.senha-botoes { display: flex; justify-content: space-between; gap: .5rem; margin-top: .5rem; flex-wrap: wrap; }
+.senha-trocar { margin-top: 1rem; display: grid; gap: .5rem; }
+.senha-trocar h3 { margin: 0; }
+.senha-trocar p { margin: 0; }
