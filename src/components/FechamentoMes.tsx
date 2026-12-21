@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { dinheiro, erroTexto, hojeSP } from '../lib/format'
+import { dinheiro, erroTexto, hojeSP, lerValor } from '../lib/format'
 import {
   calcularFechamento, diaCurto, diaSP, fixoDoDia, limitesMes, nomeMes, REGRA_PADRAO,
   type DiaBruto, type Fechamento, type Regra,
@@ -26,6 +26,42 @@ export default function FechamentoMes() {
   const [regra, setRegra] = useState<Regra>(REGRA_PADRAO)
   const [erro, setErro] = useState('')
   const [verDias, setVerDias] = useState(false)
+  const [versao, setVersao] = useState(0)
+  const [editando, setEditando] = useState(false)
+  const [form, setForm] = useState({ fixo: '', dias: '', meta: '' })
+  const [salvando, setSalvando] = useState(false)
+  const [erroForm, setErroForm] = useState('')
+
+  function abrirEdicao() {
+    const br = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    setForm({ fixo: br(regra.fixo), dias: String(regra.dias), meta: br(regra.meta) })
+    setErroForm('')
+    setEditando(true)
+  }
+
+  async function salvar() {
+    const fixo = lerValor(form.fixo)
+    const meta = lerValor(form.meta)
+    const dias = Math.round(Number(form.dias))
+    if (!(fixo > 0) || !(meta > 0) || !(dias >= 1 && dias <= 31)) {
+      setErroForm('Confira os valores: fixo e meta maiores que zero, e dias entre 1 e 31.')
+      return
+    }
+    setSalvando(true); setErroForm('')
+    try {
+      for (const [chave, valor] of [['fixo_mensal', fixo], ['dias_venda_mes', dias], ['meta_caixa', meta]] as const) {
+        const { data, error } = await supabase.from('parametros').update({ valor }).eq('chave', chave).select('chave')
+        if (error) throw error
+        if (!data?.length) throw new Error('Não foi possível salvar. Confira se você está entrando com o e-mail liberado no PDV.')
+      }
+      setEditando(false)
+      setVersao((v) => v + 1)
+    } catch (e) {
+      setErroForm(erroTexto(e))
+    } finally {
+      setSalvando(false)
+    }
+  }
 
   useEffect(() => {
     let vivo = true
@@ -68,7 +104,7 @@ export default function FechamentoMes() {
       }
     })()
     return () => { vivo = false }
-  }, [mes])
+  }, [mes, versao])
 
   if (erro) return <section className="card fechamento"><p className="aviso">Não consegui calcular o fechamento do mês: {erro}</p></section>
   if (!f) return <section className="card fechamento"><p className="mudo">Calculando o fechamento do mês…</p></section>
@@ -82,8 +118,25 @@ export default function FechamentoMes() {
     <section className={`card fechamento${pago ? ' pago' : ''}`}>
       <div className="fech-topo">
         <h3>Fechamento de {nomeMes(mes)}</h3>
-        <span className="mudo pequeno">fixo do dia {dinheiro(fixoDia)} ({dinheiro(regra.fixo)} ÷ {regra.dias} dias)</span>
+        <span className="mudo pequeno">
+          fixo do dia {dinheiro(fixoDia)} ({dinheiro(regra.fixo)} ÷ {regra.dias} dias)
+          {!editando && <button type="button" className="link" onClick={abrirEdicao}>Editar</button>}
+        </span>
       </div>
+
+      {editando && (
+        <form className="fech-editar" onSubmit={(e) => { e.preventDefault(); salvar() }}>
+          <label>Fixo do mês (R$)<input inputMode="decimal" value={form.fixo} onChange={(e) => setForm({ ...form, fixo: e.target.value })} /></label>
+          <label>Dias de venda no mês<input inputMode="numeric" value={form.dias} onChange={(e) => setForm({ ...form, dias: e.target.value })} /></label>
+          <label>Meta do caixa (R$)<input inputMode="decimal" value={form.meta} onChange={(e) => setForm({ ...form, meta: e.target.value })} /></label>
+          <div className="fech-editar-botoes">
+            <button type="button" onClick={() => setEditando(false)} disabled={salvando}>Cancelar</button>
+            <button type="submit" className="primario" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
+          </div>
+          {erroForm && <p className="aviso">{erroForm}</p>}
+          <p className="mudo pequeno">A conta do mês inteiro é refeita com os novos valores.</p>
+        </form>
+      )}
 
       <div className="fech-principal">
         <div>

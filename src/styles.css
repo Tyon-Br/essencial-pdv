@@ -267,6 +267,11 @@ main.modo-venda { overflow: clip; padding: 1rem 1.2rem 1.2rem; }
 .fech-regra .link { font-size: .78rem; padding: 0 .2em; }
 .fech-dias { max-height: 320px; overflow: auto; }
 @media (max-width: 640px) { .fech-numeros > div:last-child { grid-column: 1 / -1; } }
+.fech-topo .link { font-size: .78rem; padding: 0 .3em; margin-left: .3em; }
+.fech-editar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .2rem .8rem; background: var(--fundo); border-radius: 12px; padding: .5rem .9rem .7rem; }
+.fech-editar label { margin: .3em 0; }
+.fech-editar-botoes { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: .5rem; }
+.fech-editar .aviso, .fech-editar .mudo { grid-column: 1 / -1; margin: 0; }
 .fech-dias .tabela tbody tr { cursor: default; }
 
 /* Celular e tablet em pé: volta a rolar normalmente */
