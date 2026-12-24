@@ -440,3 +440,5 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
 .senha-trocar { margin-top: 1rem; display: grid; gap: .5rem; }
 .senha-trocar h3 { margin: 0; }
 .senha-trocar p { margin: 0; }
+
+.retirar-caixa { margin: .5rem 0 0; padding: .6em .8em; border-radius: 12px; background: #e8f1ea; color: var(--ok); font-size: .9rem; }

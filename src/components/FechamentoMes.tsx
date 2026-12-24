@@ -29,7 +29,8 @@ export default function FechamentoMes() {
   const [verDias, setVerDias] = useState(false)
   const [versao, setVersao] = useState(0)
   const [editando, setEditando] = useState(false)
-  const [form, setForm] = useState({ fixo: '', dias: '', meta: '' })
+  const [form, setForm] = useState({ fixo: '', dias: '', meta: '', fundo: '' })
+  const [fundo, setFundo] = useState(150)
   const [salvando, setSalvando] = useState(false)
   const [erroForm, setErroForm] = useState('')
   const [despesas, setDespesas] = useState<Despesa[]>([])
@@ -67,7 +68,7 @@ export default function FechamentoMes() {
 
   function abrirEdicao() {
     const br = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    setForm({ fixo: br(regra.fixo), dias: String(regra.dias), meta: br(regra.meta) })
+    setForm({ fixo: br(regra.fixo), dias: String(regra.dias), meta: br(regra.meta), fundo: br(fundo) })
     setErroForm('')
     setEditando(true)
   }
@@ -76,13 +77,14 @@ export default function FechamentoMes() {
     const fixo = lerValor(form.fixo)
     const meta = lerValor(form.meta)
     const dias = Math.round(Number(form.dias))
-    if (!(fixo > 0) || !(meta > 0) || !(dias >= 1 && dias <= 31)) {
-      setErroForm('Confira os valores: fixo e meta maiores que zero, e dias entre 1 e 31.')
+    const troco = lerValor(form.fundo)
+    if (!(fixo > 0) || !(meta > 0) || !(dias >= 1 && dias <= 31) || !(troco >= 0)) {
+      setErroForm('Confira os valores: fixo e meta maiores que zero, dias entre 1 e 31 e troco fixo zero ou mais.')
       return
     }
     setSalvando(true); setErroForm('')
     try {
-      for (const [chave, valor] of [['fixo_mensal', fixo], ['dias_venda_mes', dias], ['meta_caixa', meta]] as const) {
+      for (const [chave, valor] of [['fixo_mensal', fixo], ['dias_venda_mes', dias], ['meta_caixa', meta], ['fundo_troco', troco]] as const) {
         const { data, error } = await supabase.from('parametros').update({ valor }).eq('chave', chave).select('chave')
         if (error) throw error
         if (!data?.length) throw new Error('Não foi possível salvar. Confira se você está entrando com o e-mail liberado no PDV.')
@@ -103,7 +105,7 @@ export default function FechamentoMes() {
         const { de, ate } = limitesMes(mes)
         const [params, vendas, devs, desps] = await Promise.all([
           supabase.from('parametros').select('chave, valor')
-            .in('chave', ['fixo_mensal', 'dias_venda_mes', 'fechamento_desconto_percent', 'fechamento_guardar_percent', 'meta_caixa']),
+            .in('chave', ['fixo_mensal', 'dias_venda_mes', 'fechamento_desconto_percent', 'fechamento_guardar_percent', 'meta_caixa', 'fundo_troco']),
           todos<Venda>((a, b) => supabase.from('vendas').select('criado_em, total, custo_total')
             .eq('status', 'concluida').gte('criado_em', de).lt('criado_em', ate).order('criado_em').range(a, b)),
           todos<Dev>((a, b) => supabase.from('devolucoes').select('criado_em, valor_reembolso, custo_retorno')
@@ -137,7 +139,7 @@ export default function FechamentoMes() {
         for (const x of desps) {
           if (x.data <= hoje) pegar(x.data).despesas += Number(x.valor)
         }
-        if (vivo) { setDespesas(desps.map((x) => ({ ...x, valor: Number(x.valor) }))); setRegra(r); setF(calcularFechamento([...porDia.values()], r)) }
+        if (vivo) { setFundo(p.get('fundo_troco') ?? 150); setDespesas(desps.map((x) => ({ ...x, valor: Number(x.valor) }))); setRegra(r); setF(calcularFechamento([...porDia.values()], r)) }
       } catch (e) {
         if (vivo) setErro(erroTexto(e))
       }
@@ -168,6 +170,7 @@ export default function FechamentoMes() {
           <label>Fixo do mês (R$)<input inputMode="decimal" value={form.fixo} onChange={(e) => setForm({ ...form, fixo: e.target.value })} /></label>
           <label>Dias de venda no mês<input inputMode="numeric" value={form.dias} onChange={(e) => setForm({ ...form, dias: e.target.value })} /></label>
           <label>Meta do caixa (R$)<input inputMode="decimal" value={form.meta} onChange={(e) => setForm({ ...form, meta: e.target.value })} /></label>
+          <label>Troco fixo na gaveta (R$)<input inputMode="decimal" value={form.fundo} onChange={(e) => setForm({ ...form, fundo: e.target.value })} /></label>
           <div className="fech-editar-botoes">
             <button type="button" onClick={() => setEditando(false)} disabled={salvando}>Cancelar</button>
             <button type="submit" className="primario" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>

@@ -5,7 +5,7 @@ import { NOMES_FORMA } from '../lib/cupom'
 
 type Resumo = {
   data: string; qtd_vendas: number; total: number; total_vendas?: number; qtd_devolucoes?: number; total_reembolsos?: number; por_forma: Record<string, number>
-  suprimentos?: number; sangrias?: number; dinheiro_esperado?: number
+  suprimentos?: number; sangrias?: number; dinheiro_esperado?: number; fundo_troco?: number | null; retirar?: number | null
   movimentos?: { id: string; criado_em: string; tipo: 'suprimento' | 'sangria'; valor: number; motivo: string | null; usuario_email: string | null }[]
   fechamento: { fechado_em: string; fechado_por: string | null; dinheiro_contado: number | null; observacao: string | null } | null
 }
@@ -86,6 +86,9 @@ export default function Caixa() {
               <h3>Dinheiro na gaveta</h3>
               <table className="tabela">
                 <tbody>
+                  {r.fundo_troco != null && Number(r.fundo_troco) > 0 && (
+                    <tr><td>Troco fixo <span className="mudo">· fica sempre na gaveta</span></td><td className="dir">{dinheiro(r.fundo_troco)}</td></tr>
+                  )}
                   <tr><td>Vendas em dinheiro</td><td className="dir">{dinheiro(dinheiroVendido)}</td></tr>
                   {(r.movimentos ?? []).map((m) => (
                     <tr key={m.id}>
@@ -100,17 +103,23 @@ export default function Caixa() {
                   <tr className="total-gaveta"><td>Esperado na gaveta</td><td className="dir">{dinheiro(esperado)}</td></tr>
                 </tbody>
               </table>
+              {r.retirar != null && r.fundo_troco != null && !r.fechamento && (
+                <p className="retirar-caixa">
+                  No fechamento, retire <b>{dinheiro(r.retirar)}</b> e deixe {dinheiro(r.fundo_troco)} de troco para amanhã.
+                </p>
+              )}
               {!r.fechamento && ehHoje && (
                 <form className="lanc-caixa" onSubmit={lancar}>
                   <div className="chips">
-                    <button type="button" className={tipoMov === 'suprimento' ? 'selecionada' : ''} onClick={() => setTipoMov('suprimento')}>Colocar dinheiro</button>
+                    <button type="button" className={tipoMov === 'suprimento' ? 'selecionada' : ''} onClick={() => setTipoMov('suprimento')}>Colocar dinheiro extra</button>
                     <button type="button" className={tipoMov === 'sangria' ? 'selecionada' : ''} onClick={() => setTipoMov('sangria')}>Retirar dinheiro</button>
                   </div>
                   <div className="linha-lanc">
                     <input className="curto" inputMode="decimal" placeholder="Valor" value={valorMov} onChange={(e) => setValorMov(e.target.value)} />
-                    <input placeholder={tipoMov === 'suprimento' ? 'Motivo (ex.: troco inicial)' : 'Motivo (ex.: depósito no banco)'} value={motivoMov} onChange={(e) => setMotivoMov(e.target.value)} />
+                    <input placeholder={tipoMov === 'suprimento' ? 'Motivo (ex.: troco a mais além do fixo)' : 'Motivo (ex.: lanche, depósito no banco)'} value={motivoMov} onChange={(e) => setMotivoMov(e.target.value)} />
                     <button className="primario" disabled={salvando}>{tipoMov === 'suprimento' ? 'Lançar entrada' : 'Lançar retirada'}</button>
                   </div>
+                  {r.fundo_troco != null && <p className="mudo pequeno">O troco fixo de {dinheiro(r.fundo_troco)} já está contado. Lance aqui só dinheiro a mais ou retiradas.</p>}
                 </form>
               )}
             </div>
