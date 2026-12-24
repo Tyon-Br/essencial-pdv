@@ -29,7 +29,9 @@ export default function Caixa() {
   useEffect(() => { carregar(); setMsg('') }, [dia])
 
   async function fechar() {
-    if (!window.confirm(`Fechar o caixa de ${dia.split('-').reverse().join('/')}? Depois disso as vendas do dia não podem ser canceladas.`)) return
+    const ret = Number(r?.retirar ?? 0)
+    const aviso = ret > 0 ? `\n\nO PDV vai lançar a retirada de ${dinheiro(ret)}, deixando ${dinheiro(r?.fundo_troco ?? 0)} de troco na gaveta.` : ''
+    if (!window.confirm(`Fechar o caixa de ${dia.split('-').reverse().join('/')}? Depois disso as vendas do dia não podem ser canceladas.${aviso}`)) return
     const { error } = await supabase.rpc('fechar_caixa', { p_data: dia, p_dinheiro_contado: contado ? lerValor(contado) : null, p_observacao: obs || null })
     if (error) setMsg(erroTexto(error)); else { setMsg('Caixa fechado.'); carregar() }
   }
@@ -105,7 +107,9 @@ export default function Caixa() {
               </table>
               {r.retirar != null && r.fundo_troco != null && !r.fechamento && (
                 <p className="retirar-caixa">
-                  No fechamento, retire <b>{dinheiro(r.retirar)}</b> e deixe {dinheiro(r.fundo_troco)} de troco para amanhã.
+                  {Number(r.retirar) > 0
+                    ? <>Ao fechar, o PDV lança a retirada de <b>{dinheiro(r.retirar)}</b> e fica {dinheiro(r.fundo_troco)} de troco para amanhã.</>
+                    : <>Por enquanto a gaveta tem só o troco de {dinheiro(r.fundo_troco)}.</>}
                 </p>
               )}
               {!r.fechamento && ehHoje && (
