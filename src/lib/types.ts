@@ -12,6 +12,8 @@ export type Produto = {
   estoque_minimo: number
   ativo: boolean
   foto_url?: string | null
+  grupo_id?: string | null
+  modelo?: string | null
 }
 
 export type FormaPagamento = { codigo: string; nome: string; taxa_percent: number; ordem: number; ativo: boolean }
@@ -50,3 +52,5 @@ export type DevolucaoResumo = {
   motivo: string | null
   devolucao_itens: { nome_cupom: string; quantidade: number; volta_estoque: boolean }[]
 }
+
+export type ProdutoGrupo = { id: string; nome: string }

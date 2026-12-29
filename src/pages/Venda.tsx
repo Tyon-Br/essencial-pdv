@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import type { FormaPagamento, ItemCarrinho, Produto } from '../lib/types'
+import type { FormaPagamento, ItemCarrinho, Produto, ProdutoGrupo } from '../lib/types'
 import { dinheiro, erroTexto, lerValor, semAcento } from '../lib/format'
 import { linkWhatsApp, telefoneValido, textoCupom, type DadosCupom } from '../lib/cupom'
 import { calcularVariacoes } from '../lib/variacao'
@@ -52,12 +52,21 @@ function CampoQtd({ id, valor, onMudar, onEnter }: { id: string; valor: number; 
   )
 }
 
+// Um cartão da grade: um produto sozinho ou um produto com vários modelos/tons.
+type Cartao =
+  | { k: 'p'; id: string; p: Produto }
+  | { k: 'g'; id: string; nome: string; modelos: Produto[]; preco: number; estoque: number; foto: string | null; maq: boolean }
+
+const nomeModelo = (p: Produto) => (p.modelo || p.nome_cupom || p.nome)
+
 function estoqueBaixo(p: Produto) {
   return p.estoque > 0 && p.estoque <= Math.max(Number(p.estoque_minimo) || 0, 2)
 }
 
 export default function Venda() {
   const [produtos, setProdutos] = useState<Produto[]>([])
+  const [grupos, setGrupos] = useState<Map<string, string>>(new Map())
+  const [escolher, setEscolher] = useState<string | null>(null) // produto com modelos aberto para escolher
   const [formas, setFormas] = useState<FormaPagamento[]>([])
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState('todos')
@@ -84,10 +93,12 @@ export default function Venda() {
   const [foco, setFoco] = useState<{ id: string; alvo: 'qtd' | 'busca'; vez: number } | null>(null)
 
   async function carregar() {
-    const [p, f] = await Promise.all([
+    const [p, f, g] = await Promise.all([
       supabase.from('produtos').select('*').eq('ativo', true).order('nome_cupom'),
       supabase.from('formas_pagamento').select('*').eq('ativo', true).order('ordem'),
+      supabase.from('produto_grupos').select('id, nome'),
     ])
+    setGrupos(new Map(((g.data ?? []) as ProdutoGrupo[]).map((x) => [x.id, x.nome])))
     if (p.error) setErro(p.error.message)
     setProdutos((p.data ?? []) as Produto[])
     setFormas((f.data ?? []) as FormaPagamento[])
@@ -117,6 +128,34 @@ export default function Venda() {
       return (ordem === 'preco' ? d : -d) || porNome(a, b)
     })
   }, [busca, filtro, ordem, produtos, variacoes])
+
+  // Modelos ativos de cada produto com modelos (só conta como grupo com 2 ou mais)
+  const modelosPorGrupo = useMemo(() => {
+    const m = new Map<string, Produto[]>()
+    for (const p of produtos) if (p.grupo_id && grupos.has(p.grupo_id)) m.set(p.grupo_id, [...(m.get(p.grupo_id) ?? []), p])
+    for (const [k, v] of m) {
+      if (v.length < 2) m.delete(k)
+      else v.sort((a, b) => nomeModelo(a).localeCompare(nomeModelo(b), 'pt-BR'))
+    }
+    return m
+  }, [produtos, grupos])
+
+  const cartoes = useMemo<Cartao[]>(() => {
+    const saida: Cartao[] = []
+    const vistos = new Set<string>()
+    for (const p of lista) {
+      const g = p.grupo_id ? modelosPorGrupo.get(p.grupo_id) : undefined
+      if (!g) { saida.push({ k: 'p', id: p.id, p }); continue }
+      if (vistos.has(p.grupo_id!)) continue
+      vistos.add(p.grupo_id!)
+      saida.push({
+        k: 'g', id: p.grupo_id!, nome: grupos.get(p.grupo_id!) ?? p.nome_cupom, modelos: g,
+        preco: Math.min(...g.map((x) => Number(x.preco))), estoque: g.reduce((s, x) => s + x.estoque, 0),
+        foto: g.find((x) => x.foto_url)?.foto_url ?? null, maq: ehMaq(g[0]),
+      })
+    }
+    return saida
+  }, [lista, modelosPorGrupo, grupos])
 
   const noCarrinho = useMemo(() => new Map(carrinho.map((x) => [x.produto.id, x.quantidade])), [carrinho])
 
@@ -149,7 +188,10 @@ export default function Venda() {
     // o leitor de código de barras digita o código e aperta Enter
     const exato = produtos.find((p) => p.codigo.toLowerCase() === t || (p.codigo_barras ?? '').toLowerCase() === t)
     if (exato) return adicionar(exato, 'busca')
-    if (lista.length === 1) adicionar(lista[0], 'busca')
+    if (cartoes.length === 1) {
+      const c = cartoes[0]
+      if (c.k === 'p') adicionar(c.p, 'busca'); else setEscolher(c.id)
+    }
   }
 
   function mudarQtd(id: string, delta: number) {
@@ -233,6 +275,7 @@ export default function Venda() {
   atalho.current = (e: KeyboardEvent) => {
     if (e.key === 'F2') { e.preventDefault(); if (concluida) novaVenda(); else buscaRef.current?.focus() }
     if (e.key === 'F9') { e.preventDefault(); if (concluida) novaVenda(); else finalizar() }
+    if (e.key === 'Escape' && escolher) { e.preventDefault(); setEscolher(null); buscaRef.current?.focus(); return }
     if (e.key === 'Escape' && concluida) { e.preventDefault(); novaVenda() }
   }
   useEffect(() => {
@@ -301,6 +344,38 @@ export default function Venda() {
 
   return (
     <div className="venda">
+      {escolher && modelosPorGrupo.get(escolher) && (() => {
+        const ms = modelosPorGrupo.get(escolher)!
+        const maq = ehMaq(ms[0])
+        return (
+          <div className="modal-fundo" onClick={(e) => { if (e.target === e.currentTarget) { setEscolher(null); buscaRef.current?.focus() } }}>
+            <div className="card escolher-modelo" role="dialog" aria-label="Escolher modelo">
+              <button className="fechar-x" aria-label="Fechar" onClick={() => { setEscolher(null); buscaRef.current?.focus() }}>✕</button>
+              <h3>Escolha o {maq ? 'tom' : 'modelo'}</h3>
+              <p className="mudo pequeno">{grupos.get(escolher)} · {ms.length} {maq ? 'tons' : 'modelos'}</p>
+              <div className="grade-produtos">
+                {ms.map((m) => (
+                  <button key={m.id} className={`produto ${maq ? 'maq' : 'bij'}`}
+                    onClick={() => { adicionar(m); setEscolher(null) }} title={`${m.codigo} · ${m.nome}`}>
+                    {noCarrinho.get(m.id) ? <span className="qtd-no-carrinho">{noCarrinho.get(m.id)}</span> : null}
+                    <div className="miniatura">
+                      {m.foto_url ? <img src={m.foto_url} alt="" loading="lazy" /> : nomeModelo(m).charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="tipo">{m.codigo}</div>
+                      <div className="nome">{nomeModelo(m)}</div>
+                    </div>
+                    <div className="rodape">
+                      <span className="preco-card">{dinheiro(m.preco)}</span>
+                      <span className={`selo ${m.estoque <= 0 ? 'zero' : estoqueBaixo(m) ? 'baixo' : ''}`}>{m.estoque <= 0 ? 'sem estoque' : `${m.estoque} un`}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )
+      })()}
       <section className="card catalogo">
         <div className="busca-wrap">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
@@ -324,7 +399,7 @@ export default function Venda() {
           ))}
         </div>
         <div className="contagem">
-          <span>{lista.length} {lista.length === 1 ? 'produto' : 'produtos'}</span>
+          <span>{cartoes.length} {cartoes.length === 1 ? 'produto' : 'produtos'}</span>
           <label className="ordenar">
             Ordenar
             <select value={ordem} onChange={(e) => { setOrdem(e.target.value as Ordem); buscaRef.current?.focus() }}>
@@ -334,7 +409,28 @@ export default function Venda() {
         </div>
         <div className="rolagem">
         <div className="grade-produtos">
-          {lista.map((p) => {
+          {cartoes.map((c) => {
+            if (c.k === 'g') {
+              const q = c.modelos.reduce((s, m) => s + (noCarrinho.get(m.id) ?? 0), 0)
+              return (
+                <button key={'g' + c.id} className={`produto ${c.maq ? 'maq' : 'bij'} com-modelos`} onClick={() => setEscolher(c.id)} title={`${c.nome} · ${c.modelos.length} ${c.maq ? 'tons' : 'modelos'}`}>
+                  {q ? <span className="qtd-no-carrinho">{q}</span> : null}
+                  <div className="miniatura">
+                    {c.foto ? <img src={c.foto} alt="" loading="lazy" /> : c.nome.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div className="tipo">{c.modelos.length} {c.maq ? 'tons' : 'modelos'}</div>
+                    <div className="nome">{c.nome}</div>
+                    <div className="variacao">toque para escolher</div>
+                  </div>
+                  <div className="rodape">
+                    <span className="preco-card">{dinheiro(c.preco)}</span>
+                    <span className={`selo ${c.estoque <= 0 ? 'zero' : ''}`}>{c.estoque <= 0 ? 'sem estoque' : `${c.estoque} un`}</span>
+                  </div>
+                </button>
+              )
+            }
+            const p = c.p
             const q = noCarrinho.get(p.id)
             const v = variacoes.get(p.id)
             return (
@@ -357,7 +453,7 @@ export default function Venda() {
               </button>
             )
           })}
-          {!lista.length && <div className="vazio">Nada encontrado.</div>}
+          {!cartoes.length && <div className="vazio">Nada encontrado.</div>}
         </div>
         </div>
       </section>

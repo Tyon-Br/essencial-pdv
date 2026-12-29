@@ -442,3 +442,18 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
 .senha-trocar p { margin: 0; }
 
 .retirar-caixa { margin: .5rem 0 0; padding: .6em .8em; border-radius: 12px; background: #e8f1ea; color: var(--ok); font-size: .9rem; }
+
+/* Produto com modelos/tons */
+.modal-fundo { position: fixed; inset: 0; z-index: 50; background: rgba(58, 42, 47, .32); display: flex; align-items: flex-start; justify-content: center; padding: 1.2rem .8rem; overflow-y: auto; }
+.escolher-modelo { position: relative; width: 100%; max-width: 820px; margin: auto 0; }
+.escolher-modelo h3 { margin: 0 2.6rem .1rem 0; }
+.escolher-modelo .fechar-x { position: absolute; top: .6rem; right: .6rem; width: 2.3rem; height: 2.3rem; padding: 0; border-radius: 50%; font-size: 1.05rem; line-height: 1; display: grid; place-items: center; }
+.escolher-modelo .grade-produtos { margin-top: .7rem; }
+.produto.com-modelos { border-style: dashed; }
+.produto.com-modelos .tipo { color: var(--rose-escuro); }
+.modelos-lista { list-style: none; padding: 0; margin: .3rem 0 .6rem; display: grid; gap: .35rem; }
+.modelos-lista li { display: grid; grid-template-columns: 40px 1fr auto; gap: .6rem; align-items: center; padding: .35rem .4rem; border-radius: 10px; cursor: pointer; }
+.modelos-lista li:hover, .modelos-lista li.atual { background: #fdf6f6; }
+.modelos-lista .foto-mini { width: 40px; height: 40px; }
+.modelos-caixa { background: var(--fundo); border-radius: 14px; padding: .7rem .8rem; margin: .6rem 0; }
+.modelos-caixa h4 { margin: 0 0 .2rem; }
