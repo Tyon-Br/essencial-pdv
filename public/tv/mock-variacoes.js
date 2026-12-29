@@ -24474,7 +24474,7 @@ function Tela() {
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "card", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: { marginTop: 0 }, children: "1. Vender: um cart\xE3o por produto" }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "grade-produtos", children: [
-        card("Brinco", "R$ 9,90", 3, 14, "B"),
+        card("Brinco", "R$ 9,90", 3, 20, "B"),
         card("Colar", "R$ 16,90", 3, 18, "C"),
         card("Pulseira", "R$ 12,90", 6, 9, "P"),
         card("Brinco", "R$ 4,99", 1, 13, "B")
