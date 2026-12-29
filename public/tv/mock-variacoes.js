@@ -24495,21 +24495,21 @@ function Tela() {
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", children: "Cancelar" })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "card", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "fech-topo", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: { margin: 0 }, children: "3. Estoque: modelos do produto" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "fech-topo", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: { margin: 0 }, children: "3. Estoque: tons do produto" }) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { style: { margin: ".4rem 0" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "Brinco" }),
-        " \xB7 R$ 9,90 \xB7 Bijuterias \xB7 ",
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "mudo", children: "3 modelos, 20 un" })
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "Lip Gloss Love Rain" }),
+        " \xB7 R$ 9,90 \xB7 Maquiagem \xB7 ",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "mudo", children: "3 tons, 64 un" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "tabela", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Foto" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Modelo" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Tom" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { className: "dir", children: "Estoque" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {})
         ] }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: [["Brinco de zirc\xF4nia", "BIJ-045", 10], ["Brinco de a\xE7o", "BIJ-070", 10], ["Brinco argola", "BIJ-047", 0]].map(([n, c, e]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { width: 44, height: 44, borderRadius: 10, background: "linear-gradient(145deg,#fde7e6,#f7cfce)", display: "grid", placeItems: "center", fontSize: ".6rem", color: "#8a4659" }, children: "foto" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: [["Chocolate", "MAQ-052", 23, "#8a5a44", true], ["Mango", "MAQ-021", 20, "#f2a65a", true], ["Goiaba", "MAQ-027", 21, "#e8707a", false]].map(([n, c, e, cor, tem]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: tem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { width: 44, height: 44, borderRadius: 10, background: String(cor) } }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", style: { width: 44, height: 44, borderRadius: 10, padding: 0, fontSize: ".6rem", lineHeight: 1.1 }, children: "+ foto" }) }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
             n,
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mudo pequeno", children: c })
@@ -24519,10 +24519,10 @@ function Tela() {
         ] }, String(c))) })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", gap: ".5rem", marginTop: ".6rem", flexWrap: "wrap" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "primario", children: "+ Adicionar modelo" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "primario", children: "+ Adicionar tom" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", children: "Mudar pre\xE7o do produto" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "mudo pequeno", children: "Pre\xE7o muda no produto e vale para todos os modelos. Foto, estoque e c\xF3digo de barras s\xE3o de cada modelo." })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "mudo pequeno", children: '"+ foto" abre a c\xE2mera ou a galeria do celular, um tom de cada vez. Pre\xE7o \xE9 do produto; foto, estoque e c\xF3digo de barras s\xE3o de cada tom.' })
     ] })
   ] });
 }
