@@ -160,6 +160,15 @@ h1{margin:0;font:600 clamp(27px,7.6vw,34px)/1.05 "Cormorant Garamond",Georgia,se
 .ico.zap{visibility:hidden}
 .ico.zap svg{fill:#1f8f4e;stroke:none;width:22px;height:22px}
 .nota[hidden]{display:none}
+.zoom{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(56px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));background:rgba(28,14,18,.86);opacity:0;pointer-events:none;transition:opacity .25s}
+.zoom.on{opacity:1;pointer-events:auto}
+.zoom img{display:block;max-width:100%;max-height:72%;object-fit:contain;border-radius:14px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35));transform:scale(.86);transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+.zoom.on img{transform:none}
+.zoom p{margin:0;color:#fff;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;line-height:1.15}
+.zoom small{display:block;margin-top:4px;font-family:Jost,system-ui,sans-serif;font-size:15px;opacity:.8}
+.zoom .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.zoom .x svg{width:22px;height:22px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round}
+.stage{cursor:zoom-in}
 </style>
 </head>
 <body>
@@ -203,6 +212,7 @@ h1{margin:0;font:600 clamp(27px,7.6vw,34px)/1.05 "Cormorant Garamond",Georgia,se
     </div>
     <p class="nota" id="nota" hidden></p>
   </section>
+  <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Foto da peça" aria-hidden="true"><button class="x" id="zoomX" aria-label="Fechar foto"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img id="zoomImg" alt=""><p id="zoomTxt"></p></div>
   <div class="veu" id="veu"></div>
   <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" aria-hidden="true">
     <div class="alca"></div>
@@ -223,7 +233,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const hex=h=>{h=String(h||'').replace('#','');if(h.length===3)h=h.replace(/./g,c=>c+c);const n=parseInt(h,16);return isNaN(n)||h.length!==6?[233,196,143]:[n>>16&255,n>>8&255,n&255]};
 const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const G_OF={busto:'bust',braco:'arm',sozinha:'gloss'};
-const POS0={bust:{l:39.5,t:23,w:21},arm:{l:44,t:43,w:40}};
+const POS0={bust:{l:39.5,t:23,w:21},arm:{l:44,t:43,w:40},gloss:{l:0,t:0,w:100}};
 const msg=(t,retry)=>{const m=$('msg');m.hidden=false;m.innerHTML=esc(t)+(retry?'<br><button id="denovo">Tentar de novo</button>':'');if(retry)$('denovo').onclick=()=>location.reload()};
 
 const carregarImg=p=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
@@ -254,10 +264,10 @@ async function iniciar(){
   const soltos=ok.filter(p=>!(dados.abas||[]).some(a=>a.id===p.aba));if(soltos.length)abas.push({nome:'Mais',itens:soltos});
   if(!abas.length){msg('A vitrine está sendo montada. Volte daqui a pouco.');return}
   $('msg').hidden=true;$('app').classList.remove('carregando');
-  vitrine(abas,ok,SIL,zap);
+  vitrine(abas,ok,SIL,zap,Object.fromEntries((dados.tags||[]).map(x=>[String(x.nome).toLowerCase(),x.cor])));
 }
 
-function vitrine(ABAS,ALL,SIL,zap){
+function vitrine(ABAS,ALL,SIL,zap,TAGCOR){
 const CAT=ABAS.map(a=>a.itens);let P=CAT[0],tab=0;$('app').classList.toggle('aba-gloss',P.every(x=>x.g==='gloss'));
 const SP=[[8,14],[86,18],[80,80]];
 const hmix=(a,b,k)=>{const h=x=>{x=String(x).replace('#','');const n=parseInt(x,16);return[n>>16&255,n>>8&255,n&255]};const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
@@ -288,6 +298,7 @@ fill();
 const sparks=()=>SP.map((s,k)=>`<span class="spark" style="left:${s[0]}%;top:${s[1]}%;animation-delay:${k*.8+.3}s"></span>`).join('');
 const pecaEl=p=>{const d=document.createElement('div');d.className='peca';const s=p.s;
   if(p.g!=='gloss')Object.assign(d.style,{left:s.l+'%',top:s.t+'%',width:s.w+'%'});
+  else Object.assign(d.style,{height:(91*s.w/100)+'%',left:s.l+'%',right:(-s.l)+'%',bottom:(9-s.t)+'%',margin:'auto auto 0'});
   d.innerHTML=`<img src="${esc(p.img)}" alt="${esc(p.nome)}">`+(p.g==='gloss'?'':sparks());return d};
 const SILK={bust:'busto',arm:'braco'};
 const make=i=>{const p=P[i];const d=document.createElement('div');d.className='scene g-'+p.g;d.dataset.g=p.g;
@@ -297,7 +308,7 @@ const make=i=>{const p=P[i];const d=document.createElement('div');d.className='s
 
 const FOLGA=14;
 const braco=el=>{const g=el.dataset.g,hero=$('hero'),hw=hero.clientWidth,hh=hero.clientHeight,limite=hh-36-15-FOLGA;
-  if(g==='gloss'){const top=Math.min(.03*hh,limite+5-.86*hh*.91);el.style.top=top+'px';return}
+  if(g==='gloss'){const s=(P[cur]||{}).s||{t:0},top=Math.min(.03*hh,limite+5-.86*hh*(.91+(s.t||0)/100));el.style.top=top+'px';return}
   const ps=ALL.filter(p=>p.g===g).map(p=>p.s);if(!ps.length)return;
   if(g==='arm'){const H0=hh-16,W=H0*.873,He=H0*1.4484;let cx=0,cy=0,mb=0;
     for(const s of ps){const ph=s.w/100*W/s.ar;cx+=(s.l+s.w/2)/100*W;cy+=s.t/100*He+ph/2;mb=Math.max(mb,s.t/100*He+ph)}cx/=ps.length;cy/=ps.length;
@@ -314,7 +325,7 @@ const paint=()=>{const p=P[cur];vizinhas();
   for(const[k,v]of[['--tone',p.tone],['--soft',p.soft],['--deep',p.deep]]){document.documentElement.style.setProperty(k,v)}
   fundo(p);
   $('nome').textContent=p.nome;$('sub').textContent=p.sub;
-  {const tg=$('selo');tg.textContent='';const lista=p.esgotado?['Esgotado']:p.tags;for(const x of lista){const s=document.createElement('span');const xl=x.toLowerCase();s.className=xl==='esgotado'?'t-esg':xl==='novidade'?'t-nov':xl==='desconto'?'t-desc':'t-outro';s.textContent=xl==='desconto'&&p.de?`Desconto ${Math.round((1-p.preco/p.de)*100)}%`:x;tg.appendChild(s)}}
+  {const tg=$('selo');tg.textContent='';const lista=p.esgotado?['Esgotado']:p.tags;for(const x of lista){const s=document.createElement('span');const xl=x.toLowerCase();const cor=TAGCOR[xl];s.className=xl==='esgotado'?'t-esg':xl==='novidade'?'t-nov':xl==='desconto'?'t-desc':(xl in TAGCOR)?'t-nov':'t-outro';if(cor&&xl!=='esgotado'){s.style.background=cor;s.style.color='#fff';s.style.boxShadow=''}s.textContent=xl==='desconto'&&p.de?`Desconto ${Math.round((1-p.preco/p.de)*100)}%`:x;tg.appendChild(s)}}
   {const pr=$('pr');pr.textContent='';if(p.de){const s=document.createElement('s');s.textContent=brl(p.de);pr.appendChild(s)}pr.appendChild(document.createTextNode(brl(p.preco)))}
   const cta=$('cta');cta.disabled=p.esgotado;$('ctaTxt').textContent=p.esgotado?'Esgotado':'Adicionar';$('preco').textContent=p.esgotado?'':brl(p.preco*q);$('q').textContent=q;
   const fv=$('fav');fv.classList.toggle('on',!!favs[p.id]);fv.setAttribute('aria-pressed',String(!!favs[p.id]));
@@ -388,14 +399,19 @@ $('veu').onclick=()=>abrir(false);$('fechar').onclick=()=>abrir(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
 $('lista').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;cart[k]=Math.max(0,(cart[k]||0)+ +b.dataset.d);if(!cart[k])delete cart[k];sacola(false)});
 sacola(false);
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1,1);if(e.key==='ArrowLeft')go(cur-1,-1)});
+addEventListener('keydown',e=>{if($('zoom').classList.contains('on'))return;if(e.key==='ArrowRight')go(cur+1,1);if(e.key==='ArrowLeft')go(cur-1,-1)});
 
 let x0=null,swiped=false;
 const hero=$('hero');
 hero.addEventListener('pointerdown',e=>{x0=e.clientX});
 hero.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){swiped=true;setTimeout(()=>swiped=false,350);go(dx<0?cur+1:cur-1,dx<0?1:-1)}});
 hero.addEventListener('pointercancel',()=>{x0=null});
-hero.addEventListener('click',e=>{if(!swiped&&e.target.closest('.stage'))go(cur+1,1)});
+const zoom=$('zoom');let zoomAt=0;
+const verFoto=on=>{if(on){const p=P[cur];$('zoomImg').src=p.img;$('zoomImg').alt=p.nome;$('zoomTxt').innerHTML=esc(p.nome)+(p.sub?`<small>${esc(p.sub)}</small>`:'');zoomAt=Date.now()}
+  zoom.classList.toggle('on',on);zoom.setAttribute('aria-hidden',String(!on));if(on)$('zoomX').focus()};
+zoom.addEventListener('click',()=>{if(Date.now()-zoomAt>250)verFoto(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&zoom.classList.contains('on'))verFoto(false)});
+hero.addEventListener('click',e=>{if(!swiped&&e.target.closest('.stage'))verFoto(true)});
 }
 iniciar();
 }

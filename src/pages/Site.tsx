@@ -31,12 +31,13 @@ type Item = {
 }
 type ProdutoSite = { id: string; codigo: string; nome: string; nome_cupom: string; preco: number; estoque: number; ativo: boolean }
 type Silhueta = { vb: string; ar: number; d: string }
+type Tag = { id: string; nome: string; cor: string | null; ordem: number }
 
 const POS_PADRAO: Record<'busto' | 'braco', { l: number; t: number; w: number }> = {
   busto: { l: 39.5, t: 23, w: 21 },
   braco: { l: 44, t: 43, w: 40 },
 }
-const TAGS_FIXAS = ['Novidade', 'Desconto']
+const GLOSS_PADRAO = { l: 0, t: 0, w: 100 }
 
 function misturar(a: string, b: string, t: number) {
   const hx = (h: string) => { const s = h.replace('#', ''); const n = parseInt(s.length === 3 ? s.replace(/./g, (c) => c + c) : s, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
@@ -55,13 +56,16 @@ export default function Site() {
   const [msg, setMsg] = useState('')
   const [msgConfig, setMsgConfig] = useState('')
   const [novaAba, setNovaAba] = useState('')
+  const [tags, setTags] = useState<Tag[]>([])
+  const [novaTag, setNovaTag] = useState({ nome: '', cor: '#7a5220' })
 
   async function carregar() {
-    const [c, a, i, p] = await Promise.all([
+    const [c, a, i, p, tg] = await Promise.all([
       supabase.from('site_config').select('whatsapp, titulo, aviso').eq('id', 1).maybeSingle(),
       supabase.from('site_abas').select('*').order('ordem').order('nome'),
       supabase.from('site_itens').select('*').order('ordem').order('criado_em'),
       supabase.from('produtos').select('id, codigo, nome, nome_cupom, preco, estoque, ativo').order('codigo'),
+      supabase.from('site_tags').select('*').order('ordem').order('nome'),
     ])
     const erro = c.error || a.error || i.error || p.error
     if (erro) { setMsg(erroTexto(erro)); return }
@@ -69,6 +73,7 @@ export default function Site() {
     setAbas((a.data ?? []) as Aba[])
     setItens(((i.data ?? []) as Item[]).map((x) => ({ ...x, tags: x.tags ?? [] })))
     setProdutos((p.data ?? []) as ProdutoSite[])
+    setTags(tg.error ? [{ id: 'n', nome: 'Novidade', cor: null, ordem: 1 }, { id: 'd', nome: 'Desconto', cor: '#d6334e', ordem: 2 }] : (tg.data ?? []) as Tag[])
   }
   useEffect(() => {
     carregar()
@@ -113,6 +118,31 @@ export default function Site() {
     const n = itens.filter((i) => i.aba_id === a.id).length
     if (!window.confirm(n ? `Apagar a aba "${a.nome}"? As ${n} peças dela ficam sem aba e aparecem numa aba "Mais" na vitrine.` : `Apagar a aba "${a.nome}"?`)) return
     const { error } = await supabase.from('site_abas').delete().eq('id', a.id)
+    if (error) setMsg(erroTexto(error)); else carregar()
+  }
+
+  async function addTag() {
+    const nome = novaTag.nome.trim()
+    if (!nome) return
+    if (tags.some((x) => semAcento(x.nome) === semAcento(nome))) { setMsg(`A etiqueta "${nome}" já existe.`); return }
+    const ordem = Math.max(0, ...tags.map((x) => x.ordem)) + 1
+    const { error } = await supabase.from('site_tags').insert({ nome, cor: novaTag.cor, ordem })
+    if (error) { setMsg(erroTexto(error)); return }
+    setNovaTag({ nome: '', cor: novaTag.cor })
+    carregar()
+  }
+  async function corTag(tg: Tag, cor: string | null) {
+    const { error } = await supabase.from('site_tags').update({ cor }).eq('id', tg.id)
+    if (error) setMsg(erroTexto(error)); else setTags(tags.map((x) => (x.id === tg.id ? { ...x, cor } : x)))
+  }
+  async function apagarTag(tg: Tag) {
+    const usam = itens.filter((i) => i.tags.includes(tg.nome))
+    if (!window.confirm(usam.length ? `Apagar a etiqueta "${tg.nome}"? Ela sai das ${usam.length} peças que usam.` : `Apagar a etiqueta "${tg.nome}"?`)) return
+    for (const i of usam) {
+      const { error } = await supabase.from('site_itens').update({ tags: i.tags.filter((x) => x !== tg.nome) }).eq('id', i.id)
+      if (error) { setMsg(erroTexto(error)); return }
+    }
+    const { error } = await supabase.from('site_tags').delete().eq('id', tg.id)
     if (error) setMsg(erroTexto(error)); else carregar()
   }
 
@@ -180,7 +210,7 @@ export default function Site() {
                     </small>
                     <span className="site-preco">
                       {it.preco_de ? <s>{dinheiro(it.preco_de)}</s> : null} {pr != null ? dinheiro(pr) : 'sem preço'}
-                      {it.tags.map((t) => <em key={t}>{t}</em>)}
+                      {it.tags.map((t) => { const c = tags.find((x) => x.nome === t)?.cor; return <em key={t} style={c ? { background: c, color: '#fff' } : undefined}>{t}</em> })}
                       {p && p.estoque <= 0 && <em className="esg">Esgotado</em>}
                       {!it.foto_url && <em className="esg">Falta foto</em>}
                     </span>
@@ -220,6 +250,26 @@ export default function Site() {
           </section>
 
           <section className="card">
+            <h3>Etiquetas</h3>
+            <p className="pequeno mudo">Aparecem em cima do nome da peça. Desconto mostra a porcentagem sozinha quando a peça tem preço riscado.</p>
+            <ul className="site-tags">
+              {tags.map((tg) => (
+                <li key={tg.id}>
+                  <span className="site-tag" style={{ background: tg.cor ?? '#7a5220' }}>{tg.nome}</span>
+                  <label className="site-cor" title="Cor da etiqueta"><input type="color" value={tg.cor ?? '#7a5220'} onChange={(e) => corTag(tg, e.target.value)} aria-label={`Cor da etiqueta ${tg.nome}`} /></label>
+                  {tg.cor ? <button className="link" onClick={() => corTag(tg, null)} title="Usar a cor escura de cada peça">Cor da peça</button> : <span className="pequeno mudo">cor da peça</span>}
+                  <button className="link" onClick={() => apagarTag(tg)}>Apagar</button>
+                </li>
+              ))}
+            </ul>
+            <div className="site-add">
+              <input value={novaTag.nome} onChange={(e) => setNovaTag({ ...novaTag, nome: e.target.value })} placeholder="Nova etiqueta, ex.: Últimas peças" maxLength={22} onKeyDown={(e) => e.key === 'Enter' && addTag()} />
+              <input type="color" value={novaTag.cor} onChange={(e) => setNovaTag({ ...novaTag, cor: e.target.value })} aria-label="Cor da nova etiqueta" className="site-cor-nova" />
+              <button onClick={addTag}>Criar</button>
+            </div>
+          </section>
+
+          <section className="card">
             <h3>Dados da loja no site</h3>
             <label>WhatsApp que recebe os pedidos
               <input value={config.whatsapp ?? ''} onChange={(e) => setConfig({ ...config, whatsapp: e.target.value })} placeholder="55 43 99999-9999" inputMode="tel" />
@@ -243,6 +293,7 @@ export default function Site() {
           abas={abas}
           produtos={produtos}
           sil={sil}
+          tags={tags}
           abaInicial={filtro !== 'todas' && filtro !== 'sem' ? filtro : abas[0]?.id ?? null}
           proximaOrdem={(aba) => Math.max(-1, ...itens.filter((i) => i.aba_id === aba).map((i) => i.ordem)) + 1}
           onFechar={() => setEditar(null)}
@@ -258,6 +309,7 @@ function Editor(props: {
   abas: Aba[]
   produtos: ProdutoSite[]
   sil: Record<string, Silhueta> | null
+  tags: Tag[]
   abaInicial: string | null
   proximaOrdem: (aba: string | null) => number
   onFechar: () => void
@@ -273,11 +325,10 @@ function Editor(props: {
     preco: item?.preco != null ? String(item.preco).replace('.', ',') : '',
     preco_de: item?.preco_de != null ? String(item.preco_de).replace('.', ',') : '',
     tags: item?.tags ?? ['Novidade'],
-    outras: (item?.tags ?? []).filter((t) => !TAGS_FIXAS.includes(t)).join(', '),
     modelo: (item?.modelo ?? 'busto') as Modelo,
-    l: item?.pos_l ?? POS_PADRAO.busto.l,
-    t: item?.pos_t ?? POS_PADRAO.busto.t,
-    w: item?.pos_w ?? POS_PADRAO.busto.w,
+    l: item?.pos_l ?? (item?.modelo === 'sozinha' ? GLOSS_PADRAO : POS_PADRAO.busto).l,
+    t: item?.pos_t ?? (item?.modelo === 'sozinha' ? GLOSS_PADRAO : POS_PADRAO.busto).t,
+    w: item?.pos_w ?? (item?.modelo === 'sozinha' ? GLOSS_PADRAO : POS_PADRAO.busto).w,
     cor: item?.cor ?? '#e9c48f',
     cor_escura: item?.cor_escura ?? '',
     ativo: item?.ativo ?? true,
@@ -308,10 +359,10 @@ function Editor(props: {
   const escura = f.cor_escura || misturar(f.cor, '#000000', 0.5)
 
   function escolherModelo(m: Modelo) {
-    if (m !== 'sozinha' && m !== f.modelo && (f.modelo === 'sozinha' || !item?.pos_l)) {
-      const p = POS_PADRAO[m]
-      setF({ ...f, modelo: m, l: p.l, t: p.t, w: p.w })
-    } else setF({ ...f, modelo: m })
+    if (m === f.modelo) return
+    const p = m === 'sozinha' ? GLOSS_PADRAO : POS_PADRAO[m]
+    const daItem = item && item.modelo === m && item.pos_w != null
+    setF({ ...f, modelo: m, l: daItem ? item.pos_l! : p.l, t: daItem ? item.pos_t! : p.t, w: daItem ? item.pos_w! : p.w })
   }
 
   async function escolherFoto(arq: File | undefined) {
@@ -351,7 +402,9 @@ function Editor(props: {
     const r = c.getBoundingClientRect()
     const l = Math.round((a.l + ((e.clientX - a.x) / r.width) * 100) * 10) / 10
     const t = Math.round((a.t + ((e.clientY - a.y) / r.height) * 100) * 10) / 10
-    setF((v) => ({ ...v, l: Math.max(-20, Math.min(100, l)), t: Math.max(-20, Math.min(100, t)) }))
+    setF((v) => v.modelo === 'sozinha'
+      ? { ...v, l: Math.max(-35, Math.min(35, l)), t: Math.max(-35, Math.min(35, t)) }
+      : { ...v, l: Math.max(-20, Math.min(100, l)), t: Math.max(-20, Math.min(100, t)) })
   }
 
   async function salvar() {
@@ -364,8 +417,7 @@ function Editor(props: {
     const de = f.preco_de.trim() ? lerValor(f.preco_de) : null
     if (de != null && de <= precoAtual) { setAviso(`O preço antes (riscado) precisa ser maior que ${dinheiro(precoAtual)}.`); return }
     if (!fotoUrl && !window.confirm('Salvar sem foto? A peça só aparece na vitrine quando tiver foto.')) return
-    const outras = f.outras.split(',').map((s) => s.trim()).filter(Boolean)
-    const tags = [...f.tags.filter((t) => TAGS_FIXAS.includes(t)), ...outras.filter((t) => !TAGS_FIXAS.includes(t))]
+    const tags = [...f.tags]
     if (de && !tags.includes('Desconto')) tags.push('Desconto')
     setOcupado(true)
     const enviados: string[] = []
@@ -373,7 +425,7 @@ function Editor(props: {
       const dados: Record<string, unknown> = {
         aba_id: f.aba_id, produto_id: f.produto_id, nome, curto: f.curto.trim() || null, descricao: f.descricao.trim() || null,
         preco, preco_de: de, tags, modelo: f.modelo,
-        pos_l: f.modelo === 'sozinha' ? null : f.l, pos_t: f.modelo === 'sozinha' ? null : f.t, pos_w: f.modelo === 'sozinha' ? null : f.w,
+        pos_l: f.l, pos_t: f.t, pos_w: f.w,
         cor: f.cor, cor_escura: f.cor_escura || null, ativo: f.ativo,
       }
       if (foto) {
@@ -440,9 +492,14 @@ function Editor(props: {
                       onPointerDown={inicioArraste} onPointerMove={moveArraste} onPointerUp={() => { arraste.current = null }} onPointerCancel={() => { arraste.current = null }} />
                   )}
                 </div>
-              ) : (
-                fotoUrl && <img className="site-peca-solta" src={fotoUrl} alt="" />
-              )}
+              ) : fotoUrl ? (
+                <div className="site-cena-gloss" ref={caixa}>
+                  <div className="site-gloss-sombra" />
+                  <img className="site-peca-gloss" src={fotoUrl} alt="" draggable={false}
+                    style={{ height: `${91 * f.w / 100}%`, left: `${f.l}%`, right: `${-f.l}%`, bottom: `${9 - f.t}%` }}
+                    onPointerDown={inicioArraste} onPointerMove={moveArraste} onPointerUp={() => { arraste.current = null }} onPointerCancel={() => { arraste.current = null }} />
+                </div>
+              ) : null}
               {!fotoUrl && <p className="site-previa-vazia">Escolha a foto da peça</p>}
             </div>
             {s && fotoUrl && (
@@ -451,6 +508,15 @@ function Editor(props: {
                 <label>Para os lados<input type="range" min={-10} max={90} step={0.2} value={f.l} onChange={(e) => setF({ ...f, l: Number(e.target.value) })} /></label>
                 <label>Para cima e para baixo<input type="range" min={-10} max={90} step={0.2} value={f.t} onChange={(e) => setF({ ...f, t: Number(e.target.value) })} /></label>
                 <label>Tamanho<input type="range" min={5} max={80} step={0.2} value={f.w} onChange={(e) => setF({ ...f, w: Number(e.target.value) })} /></label>
+              </div>
+            )}
+            {!s && fotoUrl && (
+              <div className="site-sliders">
+                <p className="pequeno mudo">Arraste o produto na prévia ou ajuste aqui. A prévia mostra o espaço do produto na vitrine.</p>
+                <label>Para os lados<input type="range" min={-35} max={35} step={0.5} value={f.l} onChange={(e) => setF({ ...f, l: Number(e.target.value) })} /></label>
+                <label>Para cima e para baixo<input type="range" min={-35} max={35} step={0.5} value={f.t} onChange={(e) => setF({ ...f, t: Number(e.target.value) })} /></label>
+                <label>Tamanho ({Math.round(f.w)}%)<input type="range" min={50} max={110} step={1} value={f.w} onChange={(e) => setF({ ...f, w: Number(e.target.value) })} /></label>
+                {(f.l !== 0 || f.t !== 0 || f.w !== 100) && <button type="button" className="link" onClick={() => setF({ ...f, ...GLOSS_PADRAO })}>Voltar ao padrão</button>}
               </div>
             )}
             <label className="site-arquivo">
@@ -502,9 +568,9 @@ function Editor(props: {
             <div className="site-campo">
               <span>Etiquetas</span>
               <div className="pilulas">
-                {TAGS_FIXAS.map((t) => <button key={t} type="button" className={f.tags.includes(t) ? 'ativa' : ''} onClick={() => toggleTag(t)}>{t}</button>)}
+                {[...props.tags.map((x) => x.nome), ...f.tags.filter((t) => !props.tags.some((x) => x.nome === t))].map((t) => <button key={t} type="button" className={f.tags.includes(t) ? 'ativa' : ''} onClick={() => toggleTag(t)}>{t}</button>)}
               </div>
-              <input value={f.outras} onChange={(e) => setF({ ...f, outras: e.target.value })} placeholder="Outras, separadas por vírgula (ex.: Últimas peças)" />
+              <p className="pequeno mudo">Para criar uma etiqueta nova, use o quadro Etiquetas da aba Site.</p>
             </div>
             <div className="site-campo">
               <span>Como aparece</span>

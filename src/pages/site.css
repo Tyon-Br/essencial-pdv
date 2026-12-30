@@ -68,3 +68,14 @@
   .site-abas li { grid-template-columns: minmax(0, 1fr) auto auto auto; }
   .site-abas li .link { grid-column: 1 / -1; justify-self: end; }
 }
+
+.site-cena-gloss { position: absolute; left: 50%; top: 3%; height: 86%; aspect-ratio: 1; max-width: 94%; transform: translateX(-50%); }
+.site-gloss-sombra { position: absolute; left: 22%; right: 22%; bottom: 0; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 25, 35, .28), transparent); }
+.site-peca-gloss { position: absolute; top: 0; margin: auto auto 0; width: auto; max-width: none; cursor: grab; touch-action: none; filter: drop-shadow(0 14px 14px rgba(60, 25, 35, .3)); }
+.site-tags { list-style: none; margin: .4rem 0 .6rem; padding: 0; display: grid; gap: .45rem; }
+.site-tags li { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.site-tag { color: #fff; font-size: .82rem; padding: .2rem .8rem; border-radius: 20px; }
+.site-cor input, .site-cor-nova { width: 36px; height: 30px; padding: 0; border: none; background: none; }
+.site-tags li { gap: .4rem .7rem; }
+.site-tags .link { padding: 0; min-height: 0; font-size: .85rem; }
+.site-add .site-cor-nova { flex: none; width: 44px; }
