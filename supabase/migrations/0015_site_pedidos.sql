@@ -50,7 +50,7 @@ begin
   ), juntos as (
     select id, least(sum(qtd), 9)::int as qtd from pedido group by id
   ), linhas as (
-    select i.id, i.produto_id, coalesce(nullif(p.nome_cupom, ''), i.nome) as nome_pdv, i.nome, j.qtd,
+    select i.id, i.produto_id, i.nome, j.qtd,
            coalesce(p.preco, i.preco)::numeric(12,2) as preco
     from juntos j
     join site_itens i on i.id = j.id and i.ativo and i.foto_url is not null
