@@ -36,25 +36,20 @@ header{position:relative;z-index:3;display:flex;align-items:center;justify-conte
 .bokeh{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .bokeh i{position:absolute;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tone) 70%,#fff),transparent 70%);animation:drift 9s ease-in-out infinite;opacity:.7}
 @keyframes drift{0%,100%{transform:translate(0,0) scale(1);opacity:.25}50%{transform:translate(8px,-14px) scale(1.15);opacity:.85}}
-.disc{position:absolute;left:50%;top:13%;width:min(128vw,590px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--tone) 55%,#fff) 0%,var(--tone) 30%,color-mix(in srgb,var(--tone) 60%,var(--deep)) 78%,color-mix(in srgb,var(--tone) 45%,var(--deep)) 100%);transform:translateX(-50%);box-shadow:0 0 70px color-mix(in srgb,var(--tone) 70%,transparent),inset 0 18px 40px rgba(255,255,255,.35)}
+.disc{position:absolute;left:50%;top:13%;width:min(128vw,590px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--tone) 55%,#fff) 0%,var(--tone) 30%,color-mix(in srgb,var(--tone) 60%,var(--deep)) 78%,color-mix(in srgb,var(--tone) 45%,var(--deep)) 100%);transform:translateX(-50%);box-shadow:inset 0 18px 40px rgba(255,255,255,.35)}
 .disc::before{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
 .halo{position:absolute;left:50%;top:46%;width:min(95vw,420px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,.18) 35%,rgba(255,255,255,0) 66%);pointer-events:none;animation:pulse 5s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.75}50%{opacity:1}}
 .disc::after{content:"";position:absolute;inset:7%;border-radius:50%;border:1.5px solid rgba(255,255,255,.45)}
 .stage{position:absolute;inset:0}
-.scene{position:absolute;left:0;top:0;will-change:transform,opacity;transition:left .65s cubic-bezier(.3,.8,.3,1),top .65s cubic-bezier(.3,.8,.3,1)}
+.scene{position:absolute;left:0;top:0;transition:left .65s cubic-bezier(.3,.8,.3,1),top .65s cubic-bezier(.3,.8,.3,1)}
 .scene.fixo{transition:none}
 .sil{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%);mask-image:linear-gradient(to bottom,transparent 0,#000 12%)}
-.sil path{fill:url(#silg);fill-rule:evenodd}
-.sil path.luz{fill:url(#silr);stroke:none}
-.sil .s1{stop-color:color-mix(in srgb,var(--deep) 58%,var(--tone))}
-.sil .s2{stop-color:color-mix(in srgb,var(--deep) 78%,var(--tone))}
-.sil .s3{stop-color:color-mix(in srgb,var(--deep) 88%,#000)}
-.sil{filter:drop-shadow(0 6px 12px rgba(30,10,15,.28))}
-.peca{position:absolute;will-change:transform,opacity}
-.peca img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(255,236,190,.55)) drop-shadow(0 8px 8px rgba(35,15,8,.45)) saturate(1.15) contrast(1.06) brightness(1.04);animation:bob 4.6s ease-in-out infinite;-webkit-user-drag:none}
+.sil path{fill-rule:evenodd}
+.peca{position:absolute}
+.peca img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(35,15,8,.4)) saturate(1.12);animation:bob 4.6s ease-in-out infinite;-webkit-user-drag:none}
 .g-gloss .peca{inset:0}
-.g-gloss .peca img{height:100%;width:100%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 18px 18px rgba(60,25,35,.32)) saturate(1.12) contrast(1.05);-webkit-box-reflect:below 4px linear-gradient(transparent 72%,rgba(255,255,255,.28))}
+.g-gloss .peca img{height:100%;width:100%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 12px 12px rgba(60,25,35,.3));-webkit-box-reflect:below 4px linear-gradient(transparent 72%,rgba(255,255,255,.28))}
 .g-gloss .shadow{bottom:-7%;left:5%;right:5%}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .shadow{position:absolute;left:18%;right:18%;bottom:2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,25,35,.28),transparent);animation:shad 5s ease-in-out infinite}
@@ -62,10 +57,10 @@ header{position:relative;z-index:3;display:flex;align-items:center;justify-conte
 .float{position:absolute;inset:0;animation:float 5s ease-in-out infinite}
 .photo{position:absolute;inset:5%;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.9),0 22px 40px rgba(60,25,35,.3)}
 .photo img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
-.spark{position:absolute;width:18px;height:18px;background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw 2.6s ease-in-out infinite;opacity:0}
+.spark{position:absolute;width:11px;height:11px;background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw 2.6s ease-in-out infinite;opacity:0}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
 @keyframes shad{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.86);opacity:.7}}
-@keyframes tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:.75;transform:scale(1) rotate(45deg)}}
 
 .card{position:relative;z-index:2;background:#fff;border-radius:34px 34px 0 0;margin-top:-36px;padding:34px 22px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(70,30,40,.08)}
 .tags{position:absolute;top:-15px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
@@ -162,7 +157,7 @@ h1{margin:0;font:600 clamp(27px,7.6vw,34px)/1.05 "Cormorant Garamond",Georgia,se
 <div class="app carregando" id="app">
   <header>
     <a class="ico zap" id="zap" aria-label="Falar com a loja no WhatsApp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.2 1.4z"/></svg></a>
-    <img class="logo" alt="Essencial Make e Acessórios" src="/loja/logo.png">
+    <img class="logo" alt="Essencial Make e Acessórios" src="/loja/logo.webp">
     <button class="ico bag" aria-label="Abrir sacola"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><b id="cnt">0</b></button>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Categorias" hidden></nav>
@@ -219,7 +214,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const hex=h=>{h=String(h||'').replace('#','');if(h.length===3)h=h.replace(/./g,c=>c+c);const n=parseInt(h,16);return isNaN(n)||h.length!==6?[233,196,143]:[n>>16&255,n>>8&255,n&255]};
 const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const G_OF={busto:'bust',braco:'arm',sozinha:'gloss'};
-const POS0={bust:{l:43,t:41,w:14},arm:{l:43,t:42,w:40}};
+const POS0={bust:{l:40,t:41,w:21},arm:{l:43,t:42,w:40}};
 const msg=(t,retry)=>{const m=$('msg');m.hidden=false;m.innerHTML=esc(t)+(retry?'<br><button id="denovo">Tentar de novo</button>':'');if(retry)$('denovo').onclick=()=>location.reload()};
 
 const carregarImg=p=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
@@ -256,6 +251,7 @@ async function iniciar(){
 function vitrine(ABAS,ALL,SIL,zap){
 const CAT=ABAS.map(a=>a.itens);let P=CAT[0],tab=0;
 const SP=[[8,14],[86,18],[80,80]];
+const hmix=(a,b,k)=>{const h=x=>{x=String(x).replace('#','');const n=parseInt(x,16);return[n>>16&255,n>>8&255,n&255]};const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const app=$('app'),stage=$('stage'),row=$('row'),disc=$('disc');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -287,21 +283,22 @@ const pecaEl=p=>{const d=document.createElement('div');d.className='peca';const 
 const SILK={bust:'busto',arm:'braco'};
 const make=i=>{const p=P[i];const d=document.createElement('div');d.className='scene g-'+p.g;d.dataset.g=p.g;
   if(p.g==='gloss')d.innerHTML='<div class="shadow"></div>';
-  else{const s=SIL[SILK[p.g]];d.innerHTML=`<svg class="sil" viewBox="${s.vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="silg" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" class="s1"/><stop offset=".5" class="s2"/><stop offset="1" class="s3"/></linearGradient><radialGradient id="silr" cx=".42" cy=".28" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="${s.d}"/><path class="luz" d="${s.d}"/></svg>`}
+  else{const s=SIL[SILK[p.g]];const c1=hmix(p.deep,p.tone,.42),c2=hmix(p.deep,p.tone,.22),c3=hmix(p.deep,'#000000',.12);d.innerHTML=`<svg class="sil" viewBox="${s.vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="silg-${p.g}-${i}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".5" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient></defs><path fill="url(#silg-${p.g}-${i})" d="${s.d}"/></svg>`}
   d.appendChild(pecaEl(p));return d};
 
 const GW={},GH={};for(const g of ['bust','arm']){const ps=ALL.filter(p=>p.g===g).map(p=>p.s);if(ps.length){GW[g]=ps.reduce((a,s)=>a+s.w,0)/ps.length;GH[g]=Math.max(...ps.map(s=>s.w/s.ar))}}
 const layout=(el,p)=>{const hero=$('hero'),hw=hero.clientWidth,vh=Math.max(120,hero.clientHeight-36-24),s=p.s;let W,H,cx,cy;
   if(p.g==='gloss'){H=vh*.8;W=H*s.ar;if(W>hw*.8){W=hw*.8;H=W/s.ar}cx=s.cx*W;cy=H/2+4}
   else{const g=SIL[SILK[p.g]];W=hw*(p.g==='arm'?.54:.46)/(GW[p.g]/100);H=W/g.ar;
-    const ph=GH[p.g]/100*W;const k=Math.min(1,(vh*(p.g==='arm'?.62:.5))/ph);W*=k;H*=k;
+    const ph=GH[p.g]/100*W;const k=Math.max(Math.min(1,(vh*(p.g==='arm'?.62:.5))/ph),hw*1.12/W);W*=k;H*=k;
     cx=(s.l+s.w/2)/100*W;cy=s.t/100*H+(s.w/100*W/s.ar)/2}
   const my=p.g==='bust'?vh*.63:vh/2;Object.assign(el.style,{width:W+'px',height:H+'px',left:(hw/2-cx)+'px',top:(my-cy)+'px'})};
 let fundoAtual='';
 const fundo=p=>{if(p.fundo===fundoAtual)return;fundoAtual=p.fundo;const f=$('fundo');
   if(!p.fundo){f.classList.remove('on');return}
   const im=new Image();im.onload=()=>{if(fundoAtual!==p.fundo)return;f.style.backgroundImage=`url("${encodeURI(p.fundo)}")`;f.classList.add('on')};im.src=p.fundo};
-const paint=()=>{const p=P[cur];
+const vizinhas=()=>{for(const d of[1,-1]){const q=P[(cur+d+P.length)%P.length];if(q){const im=new Image();im.src=q.img}}};
+const paint=()=>{const p=P[cur];vizinhas();
   for(const[k,v]of[['--tone',p.tone],['--soft',p.soft],['--deep',p.deep]]){document.documentElement.style.setProperty(k,v)}
   fundo(p);
   $('nome').textContent=p.nome;$('sub').textContent=p.sub;
