@@ -9,11 +9,13 @@ import Caixa from './pages/Caixa'
 import Painel from './pages/Painel'
 import Clientes from './pages/Clientes'
 import Site from './pages/Site'
+import Pedidos from './pages/Pedidos'
 import Logo from './components/Logo'
 import { PedirSenha, bloquear, useLiberado } from './components/Senha'
 
 const ABAS = [
   { id: 'venda', nome: 'Vender' },
+  { id: 'pedidos', nome: 'Pedidos' },
   { id: 'estoque', nome: 'Estoque' },
   { id: 'vendas', nome: 'Vendas' },
   { id: 'clientes', nome: 'Clientes' },
@@ -100,10 +102,11 @@ export default function App() {
       </header>
       <main className={aba === 'venda' ? 'modo-venda' : ''}>
         {aba === 'venda' && <Venda />}
-        {aba !== 'venda' && !liberado && (
+        {aba === 'pedidos' && <Pedidos />}
+        {aba !== 'venda' && aba !== 'pedidos' && !liberado && (
           <PedirSenha area={ABAS.find((a) => a.id === aba)?.nome ?? ''} onVoltar={() => { window.location.hash = 'venda' }} />
         )}
-        {aba !== 'venda' && liberado && <>
+        {aba !== 'venda' && aba !== 'pedidos' && liberado && <>
         {aba === 'estoque' && <Estoque />}
         {aba === 'vendas' && <Vendas />}
         {aba === 'clientes' && <Clientes />}

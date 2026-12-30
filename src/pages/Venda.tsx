@@ -6,6 +6,7 @@ import { linkWhatsApp, telefoneValido, textoCupom, type DadosCupom } from '../li
 import { calcularVariacoes } from '../lib/variacao'
 import CupomImagem from '../components/CupomImagem'
 import PedidosSite, { type PedidoSite } from '../components/PedidosSite'
+import { CHAVE_LEVAR } from './Pedidos'
 
 type Ordem = 'preco' | 'preco-desc' | 'nome'
 const ORDENS: { id: Ordem; nome: string }[] = [
@@ -134,6 +135,23 @@ export default function Venda() {
     setPedidoAtual({ id: pd.id, numero: pd.numero, faltam })
     setVerPedidos(false)
   }
+  // Veio da área Pedidos com "Levar para a venda"
+  useEffect(() => {
+    const id = sessionStorage.getItem(CHAVE_LEVAR)
+    if (!id || !produtos.length) return
+    sessionStorage.removeItem(CHAVE_LEVAR)
+    const pd = pedidos.find((x) => x.id === id)
+    if (!pd) {
+      supabase.from('site_pedidos').select('id, numero, status, itens, total, criado_em').eq('id', id).maybeSingle().then(({ data }) => {
+        const p = data as PedidoSite | null
+        if (p && p.status === 'pendente') levarPedido(p)
+        else if (p) setErro(`O pedido nº ${p.numero} já foi ${p.status === 'cancelado' ? 'cancelado' : 'lançado'}.`)
+      })
+      return
+    }
+    levarPedido(pd)
+  }, [produtos, pedidos])
+
   async function cancelarPedido(pd: PedidoSite) {
     if (!window.confirm(`Cancelar o pedido nº ${pd.numero}? O estoque não muda.`)) return
     const { error } = await supabase.from('site_pedidos').update({ status: 'cancelado' }).eq('id', pd.id).eq('status', 'pendente')
