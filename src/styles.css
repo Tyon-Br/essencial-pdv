@@ -457,3 +457,20 @@ form.inline { display: inline-flex; gap: .4rem; align-items: center; }
 .modelos-lista .foto-mini { width: 40px; height: 40px; }
 .modelos-caixa { background: var(--fundo); border-radius: 14px; padding: .7rem .8rem; margin: .6rem 0; }
 .modelos-caixa h4 { margin: 0 0 .2rem; }
+/* Pedidos do site (vitrine) */
+.checkout-acoes { display: flex; align-items: center; gap: .7rem; }
+.pedidos-botao { min-height: 0; padding: .35rem .8rem; border-radius: 20px; font-size: .82rem; background: #fff4e8; color: #8a4f1c; border: 1px solid #f0d2b0; }
+.pedidos-botao b { display: inline-grid; place-items: center; min-width: 1.3rem; height: 1.3rem; margin-left: .3rem; border-radius: 1rem; background: #d6334e; color: #fff; font-size: .75rem; }
+.pedido-atual { margin: 0 1.1rem .5rem; padding: .5rem .75rem; border-radius: 12px; background: #fff4e8; color: #7a4a1c; font-size: .82rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
+.pedido-atual span { flex: 1; }
+.pedido-atual small { flex-basis: 100%; color: #a0522d; }
+.pedidos-site { position: relative; width: min(520px, 94vw); max-height: 86vh; overflow: auto; }
+.pedidos-site h3 { margin-top: 0; }
+.pedidos-lista { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .7rem; }
+.pedidos-lista > li { border: 1px solid #eee3e6; border-radius: 14px; padding: .7rem .85rem; }
+.pedidos-lista > li.atual { border-color: #d6859a; background: #fff8fa; }
+.pedidos-cab { display: flex; align-items: baseline; gap: .6rem; }
+.pedidos-cab b { margin-left: auto; }
+.pedidos-itens { list-style: none; margin: .4rem 0; padding: 0; font-size: .88rem; display: grid; gap: .15rem; }
+.pedidos-itens em { color: #a0522d; font-style: normal; font-size: .78rem; }
+.pedidos-site .fechar-x { position: absolute; top: .6rem; right: .6rem; width: 2.3rem; height: 2.3rem; padding: 0; border-radius: 50%; font-size: 1.05rem; line-height: 1; display: grid; place-items: center; }

@@ -5,6 +5,7 @@ import { dinheiro, erroTexto, lerValor, semAcento } from '../lib/format'
 import { linkWhatsApp, telefoneValido, textoCupom, type DadosCupom } from '../lib/cupom'
 import { calcularVariacoes } from '../lib/variacao'
 import CupomImagem from '../components/CupomImagem'
+import PedidosSite, { type PedidoSite } from '../components/PedidosSite'
 
 type Ordem = 'preco' | 'preco-desc' | 'nome'
 const ORDENS: { id: Ordem; nome: string }[] = [
@@ -91,6 +92,10 @@ export default function Venda() {
   const itensRef = useRef<HTMLDivElement>(null)
   // Último produto adicionado: a lista rola até ele, pisca e (no clique) o cursor vai para a quantidade
   const [foco, setFoco] = useState<{ id: string; alvo: 'qtd' | 'busca'; vez: number } | null>(null)
+  // Pedidos feitos na vitrine: esperam aqui até a retirada; só viram venda (e baixam estoque) ao finalizar
+  const [pedidos, setPedidos] = useState<PedidoSite[]>([])
+  const [verPedidos, setVerPedidos] = useState(false)
+  const [pedidoAtual, setPedidoAtual] = useState<{ id: string; numero: number; faltam: string[] } | null>(null)
 
   async function carregar() {
     const [p, f, g] = await Promise.all([
@@ -102,8 +107,40 @@ export default function Venda() {
     if (p.error) setErro(p.error.message)
     setProdutos((p.data ?? []) as Produto[])
     setFormas((f.data ?? []) as FormaPagamento[])
+    carregarPedidos()
+  }
+  async function carregarPedidos() {
+    const r = await supabase.from('site_pedidos').select('id, numero, status, itens, total, criado_em').eq('status', 'pendente').order('criado_em')
+    if (!r.error) setPedidos((r.data ?? []) as PedidoSite[])
   }
   useEffect(() => { carregar() }, [])
+  useEffect(() => {
+    const t = setInterval(carregarPedidos, 60000)
+    return () => clearInterval(t)
+  }, [])
+
+  function levarPedido(pd: PedidoSite) {
+    if (pedidoAtual?.id === pd.id) { setVerPedidos(false); return }
+    if (carrinho.length && !window.confirm('A venda atual tem itens. Trocar pelos itens do pedido?')) return
+    const porId = new Map(produtos.map((p) => [p.id, p]))
+    const novo: ItemCarrinho[] = []
+    const faltam: string[] = []
+    for (const i of pd.itens) {
+      const p = i.produto_id ? porId.get(i.produto_id) : undefined
+      if (p) novo.push({ produto: p, quantidade: i.qtd, preco_unit: Number(i.preco) })
+      else faltam.push(`${i.qtd}x ${i.nome}`)
+    }
+    setCarrinho(novo)
+    setPedidoAtual({ id: pd.id, numero: pd.numero, faltam })
+    setVerPedidos(false)
+  }
+  async function cancelarPedido(pd: PedidoSite) {
+    if (!window.confirm(`Cancelar o pedido nº ${pd.numero}? O estoque não muda.`)) return
+    const { error } = await supabase.from('site_pedidos').update({ status: 'cancelado' }).eq('id', pd.id).eq('status', 'pendente')
+    if (error) { setErro(erroTexto(error)); return }
+    if (pedidoAtual?.id === pd.id) { setPedidoAtual(null); setCarrinho([]) }
+    carregarPedidos()
+  }
 
   useEffect(() => { localStorage.setItem('pdv-ordem', ordem) }, [ordem])
 
@@ -239,6 +276,13 @@ export default function Venda() {
       const r = data as { venda_id: string; numero: number; total: number }
       // Dinheiro: guarda o valor recebido e o troco (se falhar, a venda continua registrada)
       if (recebido !== null) await supabase.rpc('registrar_recebido', { p_venda_id: r.venda_id, p_recebido: recebido })
+      // Pedido do site retirado: marca como confirmado e liga à venda (se falhar, a venda continua registrada)
+      if (pedidoAtual) {
+        const { error: ep } = await supabase.from('site_pedidos').update({ status: 'confirmado', venda_id: r.venda_id }).eq('id', pedidoAtual.id)
+        if (ep) setErro(`A venda foi registrada, mas o pedido nº ${pedidoAtual.numero} não foi marcado como confirmado: ${erroTexto(ep)}`)
+        setPedidoAtual(null)
+        carregarPedidos()
+      }
       setTelCupom(telefone); setSemNumeroOk(false); setPedirNumero(false)
       setConcluida({
         telefone,
@@ -464,8 +508,21 @@ export default function Venda() {
             <h2>Venda atual</h2>
             <span className="mudo">{itens ? `${itens} ${itens === 1 ? 'item' : 'itens'}` : 'Nenhum item'}</span>
           </div>
-          {carrinho.length > 0 && <button className="link" onClick={() => setCarrinho([])}>Limpar</button>}
+          <div className="checkout-acoes">
+            {pedidos.length > 0 && <button className="pedidos-botao" onClick={() => setVerPedidos(true)}>Pedidos do site <b>{pedidos.length}</b></button>}
+            {carrinho.length > 0 && <button className="link" onClick={() => { setCarrinho([]); setPedidoAtual(null) }}>Limpar</button>}
+          </div>
         </div>
+        {pedidoAtual && (
+          <div className="pedido-atual">
+            <span>Pedido nº {pedidoAtual.numero} do site. O estoque baixa quando você finalizar.</span>
+            <button className="link" onClick={() => setPedidoAtual(null)}>Soltar</button>
+            {pedidoAtual.faltam.length > 0 && <small>Lance pela busca: {pedidoAtual.faltam.join(', ')}</small>}
+          </div>
+        )}
+        {verPedidos && (
+          <PedidosSite pedidos={pedidos} atualId={pedidoAtual?.id ?? null} onLevar={levarPedido} onCancelar={cancelarPedido} onFechar={() => setVerPedidos(false)} />
+        )}
 
         <div className="itens" ref={itensRef}>
           {!carrinho.length && (
