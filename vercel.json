@@ -1,1 +1,8 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{
+  "rewrites": [
+    { "source": "/", "has": [{ "type": "host", "value": "(www\\.)?99acessorios\\.com\\.br" }], "destination": "/loja/index.html" },
+    { "source": "/loja", "destination": "/loja/index.html" },
+    { "source": "/loja/", "destination": "/loja/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

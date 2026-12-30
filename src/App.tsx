@@ -8,6 +8,7 @@ import Vendas from './pages/Vendas'
 import Caixa from './pages/Caixa'
 import Painel from './pages/Painel'
 import Clientes from './pages/Clientes'
+import Site from './pages/Site'
 import Logo from './components/Logo'
 import { PedirSenha, bloquear, useLiberado } from './components/Senha'
 
@@ -18,6 +19,7 @@ const ABAS = [
   { id: 'clientes', nome: 'Clientes' },
   { id: 'caixa', nome: 'Caixa' },
   { id: 'painel', nome: 'Painel' },
+  { id: 'site', nome: 'Site' },
 ] as const
 type Aba = (typeof ABAS)[number]['id']
 
@@ -107,6 +109,7 @@ export default function App() {
         {aba === 'clientes' && <Clientes />}
         {aba === 'caixa' && <Caixa />}
         {aba === 'painel' && <Painel />}
+        {aba === 'site' && <Site />}
         </>}
       </main>
     </div>
