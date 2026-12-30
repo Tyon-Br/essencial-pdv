@@ -54,7 +54,7 @@ header{position:relative;z-index:3;display:flex;align-items:center;justify-conte
 .peca{position:absolute;will-change:transform,opacity}
 .peca img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(255,236,190,.55)) drop-shadow(0 8px 8px rgba(35,15,8,.45)) saturate(1.15) contrast(1.06) brightness(1.04);animation:bob 4.6s ease-in-out infinite;-webkit-user-drag:none}
 .g-gloss .peca{left:0;right:0;top:0;bottom:9%;margin:auto;height:91%;width:auto}
-.g-gloss .peca img{height:100%;width:auto;margin:0 auto;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 18px 18px rgba(60,25,35,.32)) saturate(1.12) contrast(1.05);-webkit-box-reflect:below 4px linear-gradient(transparent 72%,rgba(255,255,255,.28))}
+.g-gloss .peca img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:50% 100%;margin:0 auto;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 18px 18px rgba(60,25,35,.32)) saturate(1.12) contrast(1.05);-webkit-box-reflect:below 4px linear-gradient(transparent 72%,rgba(255,255,255,.28))}
 .g-gloss .shadow{bottom:0}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .shadow{position:absolute;left:18%;right:18%;bottom:2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,25,35,.28),transparent);animation:shad 5s ease-in-out infinite}
