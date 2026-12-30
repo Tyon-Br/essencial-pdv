@@ -33,8 +33,8 @@ type ProdutoSite = { id: string; codigo: string; nome: string; nome_cupom: strin
 type Silhueta = { vb: string; ar: number; d: string }
 
 const POS_PADRAO: Record<'busto' | 'braco', { l: number; t: number; w: number }> = {
-  busto: { l: 40, t: 41, w: 21 },
-  braco: { l: 43, t: 42, w: 40 },
+  busto: { l: 39.5, t: 23, w: 21 },
+  braco: { l: 44, t: 43, w: 40 },
 }
 const TAGS_FIXAS = ['Novidade', 'Desconto']
 
